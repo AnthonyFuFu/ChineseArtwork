@@ -1,4 +1,5 @@
-﻿@{
+@model IEnumerable<chineseArtwork.Models.News>
+@{
     ViewData["Title"] = "News";
     var userName = ViewData["UserName"] as string;
 }
@@ -139,4 +140,86 @@
             </article>
         </div>
     </div>
+</div>
+
+<hr class="my-5" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">消息管理</h4>
+    <div>
+        <span class="text-muted me-3">共 @Model.Count() 筆</span>
+        <a asp-action="Create" class="btn btn-success">+ 新增消息</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">關鍵字</label>
+                    <input type="text" name="keyword" value="@ViewBag.SearchKeyword" class="form-control" placeholder="搜尋消息標題" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">狀態</label>
+                    <select name="status" class="form-select">
+                        <option value="">全部</option>
+                        <option value="1" selected="@(ViewBag.SearchStatus?.ToString() == "1" ? "selected" : null)">啟用</option>
+                        <option value="0" selected="@(ViewBag.SearchStatus?.ToString() == "0" ? "selected" : null)">停用</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">查詢</button>
+                </div>
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100">重置</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>標題</th>
+                <th>狀態</th>
+                <th>上架時間</th>
+                <th>下架時間</th>
+                <th>建立時間</th>
+                <th>建立者</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">查無資料</td>
+                </tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.NewsName</td>
+                    <td>
+                        @if (item.NewsStatus == 1)
+                        {
+                            <span class="badge bg-success">啟用</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">停用</span>
+                        }
+                    </td>
+                    <td>@(item.NewsStart?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@(item.NewsEnd?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@(item.NewsCreateDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@item.NewsCreateBy</td>
+                    <td><a asp-action="Edit" asp-route-id="@item.NewsId" class="btn btn-sm btn-outline-primary">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

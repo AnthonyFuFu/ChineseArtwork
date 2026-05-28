@@ -1,0 +1,56 @@
+@model chineseArtwork.Models.Member
+@{
+    ViewData["Title"] = "編輯會員";
+}
+
+<h4>編輯會員</h4>
+<a asp-action="List" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.MemId">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">帳號</label>
+        <input type="text" value="@Model.MemAccount" class="form-control" disabled />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+        <input type="text" name="MemName" value="@Model.MemName" class="form-control" required maxlength="45" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">密碼 <small class="text-muted">（留空則不修改）</small></label>
+        <input type="password" name="MemPassword" class="form-control" maxlength="20" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email <span class="text-danger">*</span></label>
+        <input type="email" name="MemEmail" value="@Model.MemEmail" class="form-control" required maxlength="50" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">電話</label>
+        <input type="text" name="MemPhone" value="@Model.MemPhone" class="form-control" maxlength="20" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">性別</label>
+        <select name="MemGender" class="form-select">
+            <option value="" selected="@(string.IsNullOrEmpty(Model.MemGender) ? "selected" : null)">不指定</option>
+            <option value="M" selected="@(Model.MemGender == "M" ? "selected" : null)">男</option>
+            <option value="F" selected="@(Model.MemGender == "F" ? "selected" : null)">女</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">地址</label>
+        <input type="text" name="MemAddress" value="@Model.MemAddress" class="form-control" maxlength="100" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">生日</label>
+        <input type="date" name="MemBirthday" value="@(Model.MemBirthday?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">狀態</label>
+        <select name="MemStatus" class="form-select">
+            <option value="1" selected="@(Model.MemStatus == 1 ? "selected" : null)">啟用</option>
+            <option value="0" selected="@(Model.MemStatus == 0 ? "selected" : null)">停用</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">儲存</button>
+    <a asp-action="List" class="btn btn-outline-secondary ms-2">取消</a>
+</form>

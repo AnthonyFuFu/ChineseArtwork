@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "新增漢字";
+    var radicals = ViewBag.Radicals as IEnumerable<chineseArtwork.Models.Radical> ?? Enumerable.Empty<chineseArtwork.Models.Radical>();
+}
+
+<h4>新增漢字</h4>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+
+<form method="post" asp-action="Create">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">漢字 <span class="text-danger">*</span></label>
+        <input type="text" name="DictWord" class="form-control" required maxlength="20" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">部首 <span class="text-danger">*</span></label>
+        <select name="RadicalId" class="form-select" required>
+            <option value="">請選擇部首</option>
+            @foreach (var r in radicals)
+            {
+                <option value="@r.RadicalId">@r.RadicalWord (@(r.RadicalStrokes?.ToString() ?? "?")畫)</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">筆畫數 <span class="text-danger">*</span></label>
+        <input type="number" name="DictStrokes" class="form-control" required min="1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">總筆畫 <span class="text-danger">*</span></label>
+        <input type="number" name="DictTatolStrokes" class="form-control" required min="1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">描述</label>
+        <textarea name="DictDescription" class="form-control" rows="4" maxlength="500"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">新增</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+</form>

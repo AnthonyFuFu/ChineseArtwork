@@ -1,9 +1,96 @@
-﻿@{
+@model IEnumerable<chineseArtwork.Models.Poetry>
+@{
     ViewData["Title"] = "Poetry";
     var userName = ViewData["UserName"] as string;
+    var dynasties = ViewBag.Dynasties as IEnumerable<chineseArtwork.Models.Dynasty> ?? Enumerable.Empty<chineseArtwork.Models.Dynasty>();
 }
 
 <h2>歡迎 @ViewData["UserName"]</h2>
 
 <h2>後台首頁Poetry</h2>
 <p>歡迎, @userName!</p>
+
+<hr class="my-5" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">詩詞管理</h4>
+    <div>
+        <span class="text-muted me-3">共 @Model.Count() 筆</span>
+        <a asp-action="Create" class="btn btn-success">+ 新增詩詞</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">詩詞標題</label>
+                    <input type="text" name="title" value="@ViewBag.SearchTitle" class="form-control" placeholder="搜尋詩詞標題" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">作者</label>
+                    <input type="text" name="authorName" value="@ViewBag.SearchAuthorName" class="form-control" placeholder="搜尋作者" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">朝代</label>
+                    <select name="dynastyId" class="form-select">
+                        <option value="">全部</option>
+                        @foreach (var d in dynasties)
+                        {
+                            <option value="@d.DynastyId" selected="@(ViewBag.SearchDynastyId?.ToString() == d.DynastyId.ToString() ? "selected" : null)">
+                                @d.DynastyName
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">分類</label>
+                    <input type="text" name="category" value="@ViewBag.SearchCategory" class="form-control" placeholder="詩詞分類" />
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">查詢</button>
+                </div>
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100">重置</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>標題</th>
+                <th>作者</th>
+                <th>朝代</th>
+                <th>分類</th>
+                <th>字數</th>
+                <th>建立時間</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">查無資料</td>
+                </tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.PoetryTitle</td>
+                    <td>@item.Author.AuthorName</td>
+                    <td>@item.Author.Dynasty.DynastyName</td>
+                    <td>@(item.PoetryCategory ?? "-")</td>
+                    <td>@(item.PoetryWordCount?.ToString() ?? "-")</td>
+                    <td>@(item.PoetryCreateDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td><a asp-action="Edit" asp-route-id="@item.PoetryId" class="btn btn-sm btn-outline-primary">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

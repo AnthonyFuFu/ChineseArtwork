@@ -1,0 +1,54 @@
+@model chineseArtwork.Models.Poetry
+@{
+    ViewData["Title"] = "編輯詩詞";
+    var authors = ViewBag.Authors as IEnumerable<chineseArtwork.Models.Author> ?? Enumerable.Empty<chineseArtwork.Models.Author>();
+}
+
+<h4>編輯詩詞</h4>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.PoetryId">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">標題 <span class="text-danger">*</span></label>
+        <input type="text" name="PoetryTitle" value="@Model.PoetryTitle" class="form-control" required maxlength="255" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">作者 <span class="text-danger">*</span></label>
+        <select name="AuthorId" class="form-select" required>
+            <option value="">請選擇作者</option>
+            @foreach (var a in authors)
+            {
+                <option value="@a.AuthorId" selected="@(a.AuthorId == Model.AuthorId ? "selected" : null)">
+                    @a.AuthorName（@a.Dynasty.DynastyName）
+                </option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">分類</label>
+        <input type="text" name="PoetryCategory" value="@Model.PoetryCategory" class="form-control" maxlength="100" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">關鍵字</label>
+        <input type="text" name="PoetryKeywords" value="@Model.PoetryKeywords" class="form-control" maxlength="500" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">字數</label>
+        <input type="number" name="PoetryWordCount" value="@Model.PoetryWordCount" class="form-control" min="1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">詩詞內容</label>
+        <textarea name="PoetryContent" class="form-control" rows="8">@Model.PoetryContent</textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">譯文</label>
+        <textarea name="PoetryTranslation" class="form-control" rows="6">@Model.PoetryTranslation</textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">賞析</label>
+        <textarea name="PoetryAnalysis" class="form-control" rows="6">@Model.PoetryAnalysis</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">儲存</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+</form>

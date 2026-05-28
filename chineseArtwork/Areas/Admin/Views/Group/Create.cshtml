@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "新增社團";
+}
+
+<h4>新增社團</h4>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+
+<form method="post" asp-action="Create">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">社團名稱 <span class="text-danger">*</span></label>
+        <input type="text" name="GroupName" class="form-control" required maxlength="100" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">負責人</label>
+        <input type="text" name="GroupOwner" class="form-control" maxlength="100" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">電話</label>
+        <input type="text" name="GroupPhone" class="form-control" maxlength="20" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="GroupEmail" class="form-control" maxlength="50" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">地址</label>
+        <input type="text" name="GroupAddress" class="form-control" maxlength="200" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">成立日期</label>
+        <input type="date" name="GroupEstablishedDate" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">狀態</label>
+        <select name="GroupStatus" class="form-select">
+            <option value="1">啟用</option>
+            <option value="0">停用</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">簡介</label>
+        <textarea name="GroupDescription" class="form-control" rows="4" maxlength="500"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">新增</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+</form>
