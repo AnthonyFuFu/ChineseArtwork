@@ -31,6 +31,8 @@ public partial class Artist
 
     public string ArtEmail { get; set; } = null!;
 
+    public string? ArtDescription { get; set; }
+
     public int ArtStatus { get; set; }
 
     public virtual ICollection<Artwork> Artworks { get; set; } = new List<Artwork>();

@@ -1,187 +1,20 @@
 @model IEnumerable<chineseArtwork.Models.News>
 @{
     ViewData["Title"] = "News";
-    var userName = ViewData["UserName"] as string;
 }
 
-<h2>歡迎 @ViewData["UserName"]</h2>
-
-<h2>後台首頁News</h2>
-<p>歡迎, @userName!</p>
-
-
-<div class="blog">
-    <div class="row justify-content-center">
-        <div class="col-lg-4 col-md-12 col-12">
-            <div class="sidebar">
-                <div class="widget widget_search">
-                    <div class="search-form">
-                        <input type="text" class="search-field" placeholder="Search">
-                    </div>
-                </div>
-                <div class="widget widget_categories">
-                    <h4 class="widget-title">
-                        Categories
-                    </h4>
-                    <ul>
-                        <li><a href="#">Vestibulum maximus</a></li>
-                        <li><a href="#">Nisi eu lobortis pharetra</a></li>
-                        <li><a href="#">Orci quam accumsan </a></li>
-                        <li><a href="#">Auguen pharetra massa</a></li>
-                    </ul>
-                </div>
-                <div class="widget widget_instagram">
-                    <h4 class="widget-title">
-                        Instagram
-                    </h4>
-                    <ul>
-                        <li><a href="#"><img src="~/images/admin/inst5.png" alt="instagram"></a></li>
-                        <li><a href="#"><img src="~/images/admin/inst2.png" alt="instagram"></a></li>
-                        <li><a href="#"><img src="~/images/admin/inst3.png" alt="instagram"></a></li>
-                        <li><a href="#"><img src="~/images/admin/inst4.png" alt="instagram"></a></li>
-                        <li><a href="#"><img src="~/images/admin/inst5.png" alt="instagram"></a></li>
-                        <li><a href="#"><img src="~/images/admin/inst6.png" alt="instagram"></a></li>
-                    </ul>
-                </div>
-                <div class="widget widget_tags">
-                    <h4 class="widget-title">
-                        Tags
-                    </h4>
-                    <ul>
-                        <li><a href="#">branding</a></li>
-                        <li><a href="#">identity</a></li>
-                        <li><a href="#">design</a></li>
-                        <li><a href="#">inspiration</a></li>
-                        <li><a href="#">web design</a></li>
-                        <li><a href="#">video</a></li>
-                        <li><a href="#">photography</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-8 col-md-12 col-12">
-            <article class="blog_card">
-                <div class="blog_card_top">
-                    <img src="~/images/admin/blog1.png" alt="blog title ">
-                    <div class="blog_date">
-                        31
-                        <span>
-                            october 2017
-                        </span>
-                    </div>
-                </div>
-                <div class="blog_card_bottom">
-                    <h4>
-                        <a href="#">
-                            A short blog post about design
-                        </a>
-                    </h4>
-                    <div class="meta_data">
-                        <span>By Loredana Papp-Dinea</span>
-                        <span>Design, Inspiration, Creative</span>
-                        <span>3 Comments</span>
-                    </div>
-                    <p>
-                        Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximusLorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur leo est, feugiat nec elementum id, suscipit id nulla. Nulla sit amet luctus dolor. Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximus ipsum non ornare vestibulum...
-                    </p>
-                </div>
-            </article>
-            <article class="blog_card">
-                <div class="blog_card_top">
-                    <img src="~/images/admin/blog2.png" alt="blog title ">
-                    <div class="blog_date">
-                        31
-                        <span>
-                            october 2017
-                        </span>
-                    </div>
-                </div>
-                <div class="blog_card_bottom">
-                    <h4>
-                        <a href="#">
-                            A short blog post about design
-                        </a>
-                    </h4>
-                    <div class="meta_data">
-                        <span>By Loredana Papp-Dinea</span>
-                        <span>Design, Inspiration, Creative</span>
-                        <span>3 Comments</span>
-                    </div>
-                    <p>
-                        Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximusLorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur leo est, feugiat nec elementum id, suscipit id nulla. Nulla sit amet luctus dolor. Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximus ipsum non ornare vestibulum...
-                    </p>
-                </div>
-            </article>
-            <article class="blog_card">
-                <div class="blog_card_top">
-                    <img src="~/images/admin/blog3.png" alt="blog title ">
-                    <div class="blog_date">
-                        31
-                        <span>
-                            october 2017
-                        </span>
-                    </div>
-                </div>
-                <div class="blog_card_bottom">
-                    <h4>
-                        <a href="#">
-                            A short blog post about design
-                        </a>
-                    </h4>
-                    <div class="meta_data">
-                        <span>By Loredana Papp-Dinea</span>
-                        <span>Design, Inspiration, Creative</span>
-                        <span>3 Comments</span>
-                    </div>
-                    <p>
-                        Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximusLorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur leo est, feugiat nec elementum id, suscipit id nulla. Nulla sit amet luctus dolor. Etiam finibus consequat ante ac congue. Quisque porttitor porttitor tempus. Donec maximus ipsum non ornare vestibulum...
-                    </p>
-                </div>
-            </article>
-        </div>
-    </div>
-</div>
-
-<hr class="my-5" />
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="mb-0">消息管理</h4>
-    <div>
-        <span class="text-muted me-3">共 @Model.Count() 筆</span>
-        <a asp-action="Create" class="btn btn-success">+ 新增消息</a>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" asp-action="Index">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-4">
-                    <label class="form-label">關鍵字</label>
-                    <input type="text" name="keyword" value="@ViewBag.SearchKeyword" class="form-control" placeholder="搜尋消息標題" />
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">狀態</label>
-                    <select name="status" class="form-select">
-                        <option value="">全部</option>
-                        <option value="1" selected="@(ViewBag.SearchStatus?.ToString() == "1" ? "selected" : null)">啟用</option>
-                        <option value="0" selected="@(ViewBag.SearchStatus?.ToString() == "0" ? "selected" : null)">停用</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">查詢</button>
-                </div>
-                <div class="col-md-2">
-                    <a asp-action="Index" class="btn btn-outline-secondary w-100">重置</a>
-                </div>
-            </div>
-        </form>
-    </div>
+    <a asp-action="Create" class="dict-btn-add">+ 新增消息</a>
 </div>
 
 <div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
+    <table id="newsTable" class="table dict-table w-100">
+        <thead>
             <tr>
                 <th>標題</th>
                 <th>狀態</th>
@@ -193,12 +26,6 @@
             </tr>
         </thead>
         <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-4">查無資料</td>
-                </tr>
-            }
             @foreach (var item in Model)
             {
                 <tr>
@@ -217,9 +44,33 @@
                     <td>@(item.NewsEnd?.ToString("yyyy-MM-dd") ?? "-")</td>
                     <td>@(item.NewsCreateDate?.ToString("yyyy-MM-dd") ?? "-")</td>
                     <td>@item.NewsCreateBy</td>
-                    <td><a asp-action="Edit" asp-route-id="@item.NewsId" class="btn btn-sm btn-outline-primary">編輯</a></td>
+                    <td><a asp-action="Edit" asp-route-id="@item.NewsId" class="dict-btn-edit">編輯</a></td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#newsTable').DataTable({
+                pageLength: 20,
+                lengthMenu: [[20, 50, 100], [20, 50, 100]],
+                language: {
+                    lengthMenu: '顯示 _MENU_ 筆',
+                    zeroRecords: '查無資料',
+                    info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆',
+                    infoEmpty: '共 0 筆',
+                    infoFiltered: '（共 _MAX_ 筆中篩選）',
+                    search: '搜尋：',
+                    paginate: { next: '›', previous: '‹' }
+                },
+                columnDefs: [{ orderable: false, targets: 6 }],
+                order: [],
+                autoWidth: false
+            });
+        });
+    </script>
+}

@@ -61,6 +61,7 @@ CREATE TABLE artist (
     ART_ACCOUNT VARCHAR(20) NOT NULL,                      -- 帳號
     ART_PASSWORD VARCHAR(20) NOT NULL,                     -- 密碼
     ART_EMAIL VARCHAR(40) NOT NULL,                        -- 信箱
+    ART_DESCRIPTION NVARCHAR(500),                         -- 藝術家介紹
     ART_STATUS INT NOT NULL DEFAULT 1,                     -- 狀態(0:停權 1:啟用)
     CONSTRAINT UQ_ART_ACCOUNT UNIQUE (ART_ACCOUNT)
 );
@@ -77,11 +78,12 @@ INSERT INTO artist (
     ART_ACCOUNT,
     ART_PASSWORD,
     ART_EMAIL,
+    ART_DESCRIPTION,
     ART_STATUS
 ) VALUES
-(N'傅勝宏', N'0912345678', N'm', N'勝宏', N'勝子', N'宏者', N'1994-09-17', N'/upload/images/artist/user1.jpg', N'user1.jpg', N'artist01', N'artistpassword1', N's9017688@yahoo.com.tw', 1),
-(N'傅勝宏', N'0912345678', N'm', N'勝宏', N'勝', N'者', N'1994-09-17', N'/upload/images/artist/user2.jpg', N'user2.jpg', N'artist02', N'artistpassword2', N's9017611@yahoo.com.tw', 1),
-(N'傅勝宏', N'0912345678', N'f', N'勝宏', N'子', N'宏', N'1994-09-17', N'/upload/images/artist/user3.jpg', N'user3.jpg', N'artist03', N'artistpassword3', N's9017622@yahoo.com.tw', 1);
+(N'傅勝宏', N'0912345678', N'm', N'勝宏', N'勝子', N'宏者', N'1994-09-17', N'/upload/images/artist/user1.jpg', N'user1.jpg', N'artist01', N'artistpassword1', N's9017688@yahoo.com.tw', N'藝術家介紹1', 1),
+(N'傅勝宏', N'0912345678', N'm', N'勝宏', N'勝', N'者', N'1994-09-17', N'/upload/images/artist/user2.jpg', N'user2.jpg', N'artist02', N'artistpassword2', N's9017611@yahoo.com.tw', N'藝術家介紹2', 1),
+(N'傅勝宏', N'0912345678', N'f', N'勝宏', N'子', N'宏', N'1994-09-17', N'/upload/images/artist/user3.jpg', N'user3.jpg', N'artist03', N'artistpassword3', N's9017622@yahoo.com.tw', N'藝術家介紹3', 1);
 -- 聊天室 --
 CREATE TABLE chat_room (
     ROOM_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,        -- 聊天室ID

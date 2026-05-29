@@ -1,248 +1,20 @@
 @model IEnumerable<chineseArtwork.Models.Dictionary>
 @{
     ViewData["Title"] = "Dictionary";
-    var userName = ViewData["UserName"] as string;
-    var radicals = ViewBag.Radicals as IEnumerable<chineseArtwork.Models.Radical> ?? Enumerable.Empty<chineseArtwork.Models.Radical>();
 }
 
-<h2>歡迎 @ViewData["UserName"]</h2>
-
-<h2>後台首頁Dictionary</h2>
-<p>歡迎, @userName!</p>
-
-
-<div class="portfolio gutters grid img-container" style="position: relative; height: 946.134px;">
-    <div class="grid-sizer col-sm-12 col-md-6 col-lg-3"></div>
-    <div class="grid-item branding  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 0%; top: 0px;">
-        <a href="~/images/admin/port1.png" title="project name 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port1.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  branding architecture  col-md-6 col-lg-3" style="position: absolute; left: 24.9699%; top: 0px;">
-        <a href="~/images/admin/port2.png" title="project name 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port2.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  design col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 49.9398%; top: 0px;">
-        <a href="~/images/admin/port3.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port3.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  photography design col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 74.9889%; top: 0px;">
-        <a href="~/images/admin/port4.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port4.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  branding photography  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 0%; top: 315px;">
-        <a href="~/images/admin/port5.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port5.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item   architecture design col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 24.9699%; top: 315px;">
-        <a href="~/images/admin/port6.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port6.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  photography architecture col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 49.9398%; top: 315px;">
-        <a href="~/images/admin/port7.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port7.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  branding design  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 74.9889%; top: 315px;">
-        <a href="~/images/admin/port8.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port8.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item architecture  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 0%; top: 630px;">
-        <a href="~/images/admin/port9.png" title="project name 4">
-            <div class="project_box_one">
-                <img src="~/images/admin/port9.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  photography architecture col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 24.9699%; top: 630px;">
-        <a href="~/images/admin/port10.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port10.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item  branding design  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 49.9398%; top: 630px;">
-        <a href="~/images/admin/port11.png" title="project name 5">
-            <div class="project_box_one">
-                <img src="~/images/admin/port11.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item architecture  col-sm-12 col-md-6 col-lg-3" style="position: absolute; left: 74.9889%; top: 630px;">
-        <a href="~/images/admin/port4.png" title="project name 4">
-            <div class="project_box_one">
-                <img src="~/images/admin/port4.png" alt="pro1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>project name</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-</div>
-
-<hr class="my-5" />
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="mb-0">字典管理</h4>
-    <div>
-        <span class="text-muted me-3">共 @Model.Count() 筆</span>
-        <a asp-action="Create" class="btn btn-success">+ 新增漢字</a>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" asp-action="Index">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label">字</label>
-                    <input type="text" name="word" value="@ViewBag.SearchWord" class="form-control" placeholder="搜尋漢字" />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">部首</label>
-                    <select name="radicalId" class="form-select">
-                        <option value="">全部</option>
-                        @foreach (var r in radicals)
-                        {
-                            <option value="@r.RadicalId" selected="@(ViewBag.SearchRadicalId?.ToString() == r.RadicalId.ToString() ? "selected" : null)">
-                                @r.RadicalWord (@(r.RadicalStrokes?.ToString() ?? "?")畫)
-                            </option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">筆畫數</label>
-                    <input type="number" name="strokes" value="@ViewBag.SearchStrokes" class="form-control" placeholder="筆畫" min="1" />
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">查詢</button>
-                </div>
-                <div class="col-md-2">
-                    <a asp-action="Index" class="btn btn-outline-secondary w-100">重置</a>
-                </div>
-            </div>
-        </form>
-    </div>
+    <a asp-action="Create" class="dict-btn-add">+ 新增漢字</a>
 </div>
 
 <div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
+    <table id="dictTable" class="table dict-table w-100">
+        <thead>
             <tr>
                 <th>漢字</th>
                 <th>部首</th>
@@ -254,24 +26,44 @@
             </tr>
         </thead>
         <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-4">查無資料</td>
-                </tr>
-            }
             @foreach (var item in Model)
             {
                 <tr>
-                    <td style="font-size:1.4rem; font-weight:bold;">@item.DictWord</td>
+                    <td class="dict-word">@item.DictWord</td>
                     <td>@item.Radical.RadicalWord</td>
                     <td>@(item.Radical.RadicalStrokes?.ToString() ?? "-")</td>
                     <td>@item.DictStrokes</td>
                     <td>@item.DictTatolStrokes</td>
-                    <td class="text-truncate" style="max-width:200px;">@(item.DictDescription ?? "-")</td>
-                    <td><a asp-action="Edit" asp-route-id="@item.DictId" class="btn btn-sm btn-outline-primary">編輯</a></td>
+                    <td class="dict-desc">@(item.DictDescription ?? "-")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.DictId" class="dict-btn-edit">編輯</a>
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#dictTable').DataTable({
+                pageLength: 20,
+                lengthMenu: [[20, 50, 100], [20, 50, 100]],
+                language: {
+                    lengthMenu: '顯示 _MENU_ 筆',
+                    zeroRecords: '查無資料',
+                    info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆',
+                    infoEmpty: '共 0 筆',
+                    infoFiltered: '（共 _MAX_ 筆中篩選）',
+                    search: '搜尋：',
+                    paginate: { next: '›', previous: '‹' }
+                },
+                columnDefs: [{ orderable: false, targets: 6 }],
+                order: [],
+                autoWidth: false
+            });
+        });
+    </script>
+}

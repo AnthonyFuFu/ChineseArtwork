@@ -1,58 +1,20 @@
 @model IEnumerable<chineseArtwork.Models.GroupInfo>
 @{
     ViewData["Title"] = "Group";
-    var userName = ViewData["UserName"] as string;
 }
 
-<h2>歡迎 @ViewData["UserName"]</h2>
-
-<h2>後台首頁Group</h2>
-<p>歡迎, @userName!</p>
-
-<hr class="my-5" />
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="mb-0">社團管理</h4>
-    <div>
-        <span class="text-muted me-3">共 @Model.Count() 筆</span>
-        <a asp-action="Create" class="btn btn-success">+ 新增社團</a>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" asp-action="Index">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label">社團名稱</label>
-                    <input type="text" name="name" value="@ViewBag.SearchName" class="form-control" placeholder="搜尋社團名稱" />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">負責人</label>
-                    <input type="text" name="owner" value="@ViewBag.SearchOwner" class="form-control" placeholder="搜尋負責人" />
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">狀態</label>
-                    <select name="status" class="form-select">
-                        <option value="">全部</option>
-                        <option value="1" selected="@(ViewBag.SearchStatus?.ToString() == "1" ? "selected" : null)">啟用</option>
-                        <option value="0" selected="@(ViewBag.SearchStatus?.ToString() == "0" ? "selected" : null)">停用</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">查詢</button>
-                </div>
-                <div class="col-md-2">
-                    <a asp-action="Index" class="btn btn-outline-secondary w-100">重置</a>
-                </div>
-            </div>
-        </form>
-    </div>
+    <a asp-action="Create" class="dict-btn-add">+ 新增社團</a>
 </div>
 
 <div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
+    <table id="groupTable" class="table dict-table w-100">
+        <thead>
             <tr>
                 <th>社團名稱</th>
                 <th>負責人</th>
@@ -64,12 +26,6 @@
             </tr>
         </thead>
         <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-4">查無資料</td>
-                </tr>
-            }
             @foreach (var item in Model)
             {
                 <tr>
@@ -88,9 +44,33 @@
                             <span class="badge bg-secondary">停用</span>
                         }
                     </td>
-                    <td><a asp-action="Edit" asp-route-id="@item.GroupId" class="btn btn-sm btn-outline-primary">編輯</a></td>
+                    <td><a asp-action="Edit" asp-route-id="@item.GroupId" class="dict-btn-edit">編輯</a></td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#groupTable').DataTable({
+                pageLength: 20,
+                lengthMenu: [[20, 50, 100], [20, 50, 100]],
+                language: {
+                    lengthMenu: '顯示 _MENU_ 筆',
+                    zeroRecords: '查無資料',
+                    info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆',
+                    infoEmpty: '共 0 筆',
+                    infoFiltered: '（共 _MAX_ 筆中篩選）',
+                    search: '搜尋：',
+                    paginate: { next: '›', previous: '‹' }
+                },
+                columnDefs: [{ orderable: false, targets: 6 }],
+                order: [],
+                autoWidth: false
+            });
+        });
+    </script>
+}

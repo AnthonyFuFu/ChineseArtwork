@@ -1,10 +1,13 @@
-﻿<div class="side_menu_section">
+@{
+    var styles = ViewBag.Styles as IEnumerable<chineseArtwork.Models.Style> ?? Enumerable.Empty<chineseArtwork.Models.Style>();
+}
+<div class="side_menu_section">
     <h4 class="side_title">filter by:</h4>
     <ul id="filtr-container" class="filter_nav">
-        <li data-filter="*" class="active"><a href="javascript:void(0)">all</a></li>
-        <li data-filter=".branding"><a href="javascript:void(0)">branding</a></li>
-        <li data-filter=".design"><a href="javascript:void(0)">design</a></li>
-        <li data-filter=".photography"><a href="javascript:void(0)">photography</a></li>
-        <li data-filter=".architecture"><a href="javascript:void(0)">architecture</a></li>
+        <li data-filter="*" class="active"><a href="javascript:void(0)">All</a></li>
+        @foreach (var s in styles)
+        {
+            <li data-filter=".style-@s.StyleId"><a href="javascript:void(0)">@s.StyleName</a></li>
+        }
     </ul>
 </div>

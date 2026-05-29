@@ -7,6 +7,7 @@
 
     <!-- Styles -->
     @await Html.PartialAsync("Layout/_Styles")
+    @RenderSection("Styles", required: false)
 </head>
 <body>
 
@@ -26,7 +27,8 @@
             @await Component.InvokeAsync("SideMenu")
 
             <!-- Content Body -->
-            <div class="col-lg-10 col-md-9 col-12 body_block align-content-center">
+            <div class="col-lg-10 col-md-9 col-12 body_block">
+                @await Component.InvokeAsync("Breadcrumb")
                 @RenderBody()
             </div>
 
@@ -35,6 +37,7 @@
 
     <!-- Scripts -->
     @await Html.PartialAsync("Layout/_Scripts")
+    @RenderSection("Scripts", required: false)
 
 </body>
 </html>

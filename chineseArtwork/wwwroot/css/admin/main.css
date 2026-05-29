@@ -1554,6 +1554,12 @@ img {
 -------------------------------------------------------- */
 .body-container {
   position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.body-container > .row {
+  height: 100%;
+  flex-wrap: nowrap;
 }
 
 .menu-btn {
@@ -1582,8 +1588,13 @@ img {
 
 .menu_block {
   background-color: #18181c;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: unset;
   padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  flex-shrink: 0;
 }
 .menu_block .logo_box {
   text-align: center;
@@ -1601,7 +1612,7 @@ img {
   font-weight: 500;
 }
 .menu_block .side_menu_bottom {
-  min-height: 300px;
+  min-height: 200px;
 }
 .menu_block .side_menu_bottom .side_menu_bottom_inner {
   position: absolute;
@@ -1612,11 +1623,11 @@ img {
 .menu_block .copy_right {
   padding: 25px;
   color: #99896e;
-  margin-top: 50px;
+  margin-top: 20px;
 }
 .menu_block .copy_right p {
   color: #99896e;
-  font-size: 12px;
+  font-size: 10px;
   text-align: center;
   font-weight: 500;
 }
@@ -1694,7 +1705,6 @@ img {
 }
 
 .social_menu {
-  margin-top: 100px;
   text-align: center;
   padding: 0;
   list-style: none;
@@ -1748,6 +1758,9 @@ img {
 .body_block {
   background-color: #ffffff;
   padding: 50px 30px;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .img_card {
@@ -2154,6 +2167,8 @@ img {
   left: 0;
   width: 50px;
   height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .testimonial_carousel .testimonial_author h5 {
   font-size: 14px;
@@ -2487,4 +2502,303 @@ textarea.form-control {
 }
 .accordion_card .card-body {
   font-size: 16px;
+}
+
+/*  ----------------------------------------------------
+breadcrumb
+-------------------------------------------------------- */
+.admin-breadcrumb {
+  margin: -50px -30px 32px -30px;
+  padding: 0 30px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  background: rgba(252, 250, 247, 0.97);
+  border-bottom: 1px solid #ede8df;
+}
+.admin-breadcrumb .breadcrumb {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+}
+/* li 撐滿高度，flex 排列 ::before 與 a */
+.admin-breadcrumb .breadcrumb-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+/* 分隔符自然垂直置中 */
+.admin-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+  content: "/";
+  color: #ccc;
+  font-size: 11px;
+  padding: 0 14px;
+}
+/* home icon */
+.admin-breadcrumb .bc-home-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+/* 連結撐滿 li 高度 */
+.admin-breadcrumb .breadcrumb-item a {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: #333;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.2s, background 0.25s;
+}
+/* 玻璃反光光束 */
+.admin-breadcrumb .breadcrumb-item a::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.62) 50%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+/* hover */
+.admin-breadcrumb .breadcrumb-item a:hover {
+  color: #99896e;
+}
+/* hover 觸發光束掃過 */
+.admin-breadcrumb .breadcrumb-item a:hover::after {
+  animation: bc-shine 0.42s ease-out forwards;
+}
+@keyframes bc-shine {
+  from { left: -130%; }
+  to   { left: 150%; }
+}
+/* active 項目 */
+.admin-breadcrumb .breadcrumb-item.active {
+  padding: 0 6px;
+  color: #99896e;
+  font-weight: 500;
+}
+/* active home icon 對齊 a 的 padding */
+.admin-breadcrumb .breadcrumb-item.bc-home.active {
+  padding: 0 14px;
+}
+.admin-breadcrumb .breadcrumb-item.active i {
+  color: #99896e;
+  margin-right: 4px;
+}
+
+/*  ----------------------------------------------------
+custom scrollbar - gold metallic
+-------------------------------------------------------- */
+.menu_block::-webkit-scrollbar,
+.body_block::-webkit-scrollbar {
+  width: 4px;
+}
+.menu_block::-webkit-scrollbar-track,
+.body_block::-webkit-scrollbar-track {
+  background: transparent;
+}
+.menu_block::-webkit-scrollbar-thumb,
+.body_block::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #5a4e3a 0%,
+    #8a7a5e 20%,
+    #b0a080 40%,
+    #c4b494 52%,
+    #a89878 65%,
+    #7a6c52 82%,
+    #6a5e46 100%
+  );
+  border-radius: 2px;
+}
+.menu_block::-webkit-scrollbar-thumb:hover,
+.body_block::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #6a5e46 0%,
+    #99896e 20%,
+    #c0ae90 40%,
+    #d4c4a4 52%,
+    #b4a282 65%,
+    #8a7a5e 82%,
+    #7a6c52 100%
+  );
+}
+
+/* Firefox */
+.menu_block,
+.body_block {
+  scrollbar-width: thin;
+  scrollbar-color: #99896e transparent;
+}
+
+/*  ----------------------------------------------------
+DataTables - dictionary
+-------------------------------------------------------- */
+
+/* 全域 a 字體大小干擾修正 */
+.dataTables_wrapper a {
+  font-size: inherit;
+}
+
+/* 標題列 */
+table.dict-table.dataTable thead th {
+  background-color: #99896e;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #7a6c52;
+  padding: 12px 14px;
+}
+table.dict-table.dataTable thead th.sorting:before,
+table.dict-table.dataTable thead th.sorting:after,
+table.dict-table.dataTable thead th.sorting_asc:after,
+table.dict-table.dataTable thead th.sorting_desc:after {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 單數列（白） */
+table.dict-table.dataTable tbody tr.odd > td {
+  background-color: #ffffff;
+}
+/* 雙數列（淡金） */
+table.dict-table.dataTable tbody tr.even > td {
+  background-color: rgba(153, 137, 110, 0.07);
+}
+/* hover */
+table.dict-table.dataTable tbody tr:hover > td {
+  background-color: rgba(153, 137, 110, 0.15) !important;
+}
+
+/* 儲存格 */
+table.dict-table.dataTable td {
+  border-color: #ede8df;
+  color: #4a4840;
+  font-size: 13px;
+  padding: 10px 14px;
+  vertical-align: middle;
+}
+.dict-word {
+  font-size: 1.25rem !important;
+  font-weight: bold;
+  color: #18181c !important;
+}
+.dict-desc {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 控制列 (show / search) */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+}
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+  border: 1px solid #d4c9b8;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.dataTables_wrapper .dataTables_length select:focus,
+.dataTables_wrapper .dataTables_filter input:focus {
+  border-color: #99896e;
+  box-shadow: 0 0 0 2px rgba(153, 137, 110, 0.15);
+}
+
+/* 資訊列 */
+.dataTables_wrapper .dataTables_info {
+  color: #9c9ca9;
+  font-size: 12px;
+  padding-top: 10px;
+}
+
+/* 分頁 */
+.dataTables_wrapper .dataTables_paginate {
+  padding-top: 8px;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  font-size: 13px;
+  padding: 4px 10px;
+  margin: 0 2px;
+  border-radius: 3px;
+  border: 1px solid transparent !important;
+  color: #555 !important;
+  transition: all 0.2s;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+  background: rgba(153, 137, 110, 0.12) !important;
+  color: #99896e !important;
+  border-color: rgba(153, 137, 110, 0.3) !important;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+  background: #99896e !important;
+  color: #ffffff !important;
+  border-color: #99896e !important;
+  font-weight: 600;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+  color: #ccc !important;
+  cursor: not-allowed;
+}
+
+/* 新增按鈕 */
+.dict-btn-add {
+  display: inline-block;
+  background-color: #99896e;
+  color: #ffffff;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-decoration: none;
+}
+.dict-btn-add:hover {
+  background-color: #8a7a5e;
+  color: #ffffff;
+}
+
+/* 編輯按鈕 */
+.dict-btn-edit {
+  display: inline-block;
+  color: #99896e;
+  border: 1px solid #99896e;
+  background: transparent;
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 2px;
+  transition: all 0.2s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dict-btn-edit:hover {
+  background-color: #99896e;
+  color: #ffffff;
 }

@@ -70,7 +70,7 @@ public partial class ChineseArtworkContext : DbContext
     {
         modelBuilder.Entity<Artist>(entity =>
         {
-            entity.HasKey(e => e.ArtId).HasName("PK__artist__FCD63107269116C0");
+            entity.HasKey(e => e.ArtId).HasName("PK__artist__FCD63107367D90C5");
 
             entity.ToTable("artist");
 
@@ -89,6 +89,9 @@ public partial class ChineseArtworkContext : DbContext
             entity.Property(e => e.ArtCourtesyName)
                 .HasMaxLength(10)
                 .HasColumnName("ART_COURTESY_NAME");
+            entity.Property(e => e.ArtDescription)
+                .HasMaxLength(500)
+                .HasColumnName("ART_DESCRIPTION");
             entity.Property(e => e.ArtEmail)
                 .HasMaxLength(40)
                 .IsUnicode(false)
@@ -130,7 +133,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Artwork>(entity =>
         {
-            entity.HasKey(e => e.AwId).HasName("PK__artwork__64D812B237A5121D");
+            entity.HasKey(e => e.AwId).HasName("PK__artwork__64D812B2790DE0EB");
 
             entity.ToTable("artwork");
 
@@ -196,7 +199,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<ArtworkPic>(entity =>
         {
-            entity.HasKey(e => e.AwPicId).HasName("PK__artwork___02B3E5F80C654B32");
+            entity.HasKey(e => e.AwPicId).HasName("PK__artwork___02B3E5F8B8F208E0");
 
             entity.ToTable("artwork_pic");
 
@@ -223,7 +226,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Association>(entity =>
         {
-            entity.HasKey(e => e.AssocId).HasName("PK__associat__E84AB27FD55151EB");
+            entity.HasKey(e => e.AssocId).HasName("PK__associat__E84AB27FB95AED43");
 
             entity.ToTable("association");
 
@@ -260,7 +263,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Author>(entity =>
         {
-            entity.HasKey(e => e.AuthorId).HasName("PK__author__A839814560B82EAC");
+            entity.HasKey(e => e.AuthorId).HasName("PK__author__A8398145CC613A12");
 
             entity.ToTable("author");
 
@@ -315,7 +318,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Banner>(entity =>
         {
-            entity.HasKey(e => e.BanId).HasName("PK__banner__DA9979A16EF66505");
+            entity.HasKey(e => e.BanId).HasName("PK__banner__DA9979A1A3D5011C");
 
             entity.ToTable("banner");
 
@@ -338,7 +341,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Category>(entity =>
         {
-            entity.HasKey(e => e.CatId).HasName("PK__category__5F8323A89A81FBA7");
+            entity.HasKey(e => e.CatId).HasName("PK__category__5F8323A87CC67194");
 
             entity.ToTable("category");
 
@@ -356,7 +359,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<ChatRoom>(entity =>
         {
-            entity.HasKey(e => e.RoomId).HasName("PK__chat_roo__2F3DD482CB2368BB");
+            entity.HasKey(e => e.RoomId).HasName("PK__chat_roo__2F3DD482D6650A1C");
 
             entity.ToTable("chat_room");
 
@@ -379,7 +382,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Dictionary>(entity =>
         {
-            entity.HasKey(e => e.DictId).HasName("PK__dictiona__CB0CC840742D3D3D");
+            entity.HasKey(e => e.DictId).HasName("PK__dictiona__CB0CC840519A3FAF");
 
             entity.ToTable("dictionary");
 
@@ -404,7 +407,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<DictionaryPic>(entity =>
         {
-            entity.HasKey(e => e.DictPicId).HasName("PK__dictiona__1E22D66A8CBD0E53");
+            entity.HasKey(e => e.DictPicId).HasName("PK__dictiona__1E22D66AC4DBC2DF");
 
             entity.ToTable("dictionary_pic");
 
@@ -454,7 +457,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Dynasty>(entity =>
         {
-            entity.HasKey(e => e.DynastyId).HasName("PK__dynasty__FD518255B6327888");
+            entity.HasKey(e => e.DynastyId).HasName("PK__dynasty__FD5182555401FE2E");
 
             entity.ToTable("dynasty");
 
@@ -470,7 +473,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<FamousArtist>(entity =>
         {
-            entity.HasKey(e => e.FmsArtId).HasName("PK__famous_a__ACBD812D6B75E805");
+            entity.HasKey(e => e.FmsArtId).HasName("PK__famous_a__ACBD812DB07E36B6");
 
             entity.ToTable("famous_artist");
 
@@ -507,7 +510,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<FamousArtwork>(entity =>
         {
-            entity.HasKey(e => e.FmsAwId).HasName("PK__famous_a__1F642E32BB3E98A4");
+            entity.HasKey(e => e.FmsAwId).HasName("PK__famous_a__1F642E32C61BDD82");
 
             entity.ToTable("famous_artwork");
 
@@ -561,7 +564,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<FamousArtworkPic>(entity =>
         {
-            entity.HasKey(e => e.FmsAwPicId).HasName("PK__famous_a__3F073867A08AED4E");
+            entity.HasKey(e => e.FmsAwPicId).HasName("PK__famous_a__3F07386745A8C7DA");
 
             entity.ToTable("famous_artwork_pic");
 
@@ -602,7 +605,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Function>(entity =>
         {
-            entity.HasKey(e => e.FuncId).HasName("PK__function__68DC74269DB3C96E");
+            entity.HasKey(e => e.FuncId).HasName("PK__function__68DC74263031725A");
 
             entity.ToTable("function");
 
@@ -630,7 +633,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<GroupInfo>(entity =>
         {
-            entity.HasKey(e => e.GroupId).HasName("PK__group_in__3EFEA3DE52BCBBB1");
+            entity.HasKey(e => e.GroupId).HasName("PK__group_in__3EFEA3DE4C8BCAE1");
 
             entity.ToTable("group_info");
 
@@ -665,7 +668,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Member>(entity =>
         {
-            entity.HasKey(e => e.MemId).HasName("PK__member__1B42917C52D4DB48");
+            entity.HasKey(e => e.MemId).HasName("PK__member__1B42917C1A4A1737");
 
             entity.ToTable("member");
 
@@ -726,7 +729,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Message>(entity =>
         {
-            entity.HasKey(e => e.MsgId).HasName("PK__message__825DA51CF77839A1");
+            entity.HasKey(e => e.MsgId).HasName("PK__message__825DA51C24C10638");
 
             entity.ToTable("message");
 
@@ -767,7 +770,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<News>(entity =>
         {
-            entity.HasKey(e => e.NewsId).HasName("PK__news__D55D990881E9C31C");
+            entity.HasKey(e => e.NewsId).HasName("PK__news__D55D99085766E53F");
 
             entity.ToTable("news");
 
@@ -807,7 +810,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Poetry>(entity =>
         {
-            entity.HasKey(e => e.PoetryId).HasName("PK__poetry__0575DE220BBDC007");
+            entity.HasKey(e => e.PoetryId).HasName("PK__poetry__0575DE224419093C");
 
             entity.ToTable("poetry");
 
@@ -859,7 +862,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Radical>(entity =>
         {
-            entity.HasKey(e => e.RadicalId).HasName("PK__radical__90145422154A51FC");
+            entity.HasKey(e => e.RadicalId).HasName("PK__radical__901454227CC0E244");
 
             entity.ToTable("radical");
 
@@ -873,7 +876,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<RadicalPic>(entity =>
         {
-            entity.HasKey(e => e.RadicalPicId).HasName("PK__radical___45A6F3BB735ECAFC");
+            entity.HasKey(e => e.RadicalPicId).HasName("PK__radical___45A6F3BB82A18532");
 
             entity.ToTable("radical_pic");
 
@@ -923,7 +926,7 @@ public partial class ChineseArtworkContext : DbContext
 
         modelBuilder.Entity<Style>(entity =>
         {
-            entity.HasKey(e => e.StyleId).HasName("PK__style__056BC21CB16CED04");
+            entity.HasKey(e => e.StyleId).HasName("PK__style__056BC21C93493067");
 
             entity.ToTable("style");
 

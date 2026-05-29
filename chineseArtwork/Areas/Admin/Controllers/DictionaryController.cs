@@ -69,6 +69,10 @@ namespace chineseArtwork.Areas.Admin.Controllers
             var entity = await _context.Dictionaries.FindAsync(id);
             if (entity == null) return NotFound();
             ViewBag.Radicals = await _context.Radicals.OrderBy(r => r.RadicalSort).ToListAsync();
+            ViewBag.Styles = await _context.Styles
+                .Where(s => s.CatId == 2 && s.StyleStatus == 1)
+                .OrderBy(s => s.StyleId)
+                .ToListAsync();
             return View(entity);
         }
 
