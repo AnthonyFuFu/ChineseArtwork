@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<ChineseArtworkContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ChineseArtworkConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ChineseArtwork")));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -33,6 +33,32 @@ builder.Services.AddScoped<IMemberService, MemberService>();
 
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 
+builder.Services.AddScoped<IImageService, ImageService>();
+
+// 允許跨網域呼叫 API 的前端網址（例如部署在 GitHub Pages 的 Angular 前端）。
+// 以設定 Cors:AllowedOrigins 提供：appsettings.json 可寫成陣列；
+// 容器中可用環境變數 Cors__AllowedOrigins="https://a.example,https://b.example"（逗號分隔），
+// 或 Cors__AllowedOrigins__0、Cors__AllowedOrigins__1 …
+var corsSection = builder.Configuration.GetSection("Cors:AllowedOrigins");
+var allowedOrigins = (corsSection.Value is { } commaSeparated
+        ? commaSeparated.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        : corsSection.Get<string[]>() ?? [])
+    .Distinct()
+    .ToArray();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        }
+    });
+});
+
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
@@ -51,6 +77,9 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseCors("Frontend");
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

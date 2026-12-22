@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/.vs
+**/*.user
+.git
+.gitattributes
+*.md
+Dockerfile
+.dockerignore
+# 資料爬取腳本與原始資料，執行時不需要
+chineseArtwork/*.py
+chineseArtwork/radical_characters
+chineseArtwork/*.sql
+chineseArtwork/*.png
+chineseArtwork/指令.txt
