@@ -58,6 +58,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 | `GET` | `/api/dictionary/radicals` | 214 部首與所屬的字 |
 | `GET` | `/api/news`、`/api/news/banners` | 上架中的最新消息與首頁橫幅 |
 | `GET` | `/api/famousArtist`、`/api/famousArtwork` | 知名藝術家與作品 |
+| `GET` | `/api/poetry` | 各朝代的作者與詩詞（朝代 → 作者 → 詩詞） |
 
 ## 🛠 技術棧
 

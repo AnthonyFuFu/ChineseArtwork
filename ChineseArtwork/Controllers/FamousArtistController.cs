@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ChineseArtwork.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,7 @@ public class FamousArtistController : ControllerBase
         var artists = await _context.FamousArtists.AsNoTracking().OrderBy(a => a.FmsArtId).ToListAsync();
         return Ok(artists
             .OrderBy(a => Array.IndexOf(PeriodOrder, a.FmsArtPeriod))
+            .ThenBy(a => BirthYear(a.FmsArtEra))
             .Select(a => new
             {
                 Id = a.FmsArtId,
@@ -37,4 +39,8 @@ public class FamousArtistController : ControllerBase
                 ImageUrl = a.FmsArtPicture
             }));
     }
+
+    /// <summary>朝代欄位中的第一個年份，例如「唐・709–785」為 709；沒有年份的排在該時期最後</summary>
+    private static int BirthYear(string? era) =>
+        int.TryParse(Regex.Match(era ?? "", "[0-9]{3,4}").Value, out var year) ? year : int.MaxValue;
 }
