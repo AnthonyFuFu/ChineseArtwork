@@ -125,8 +125,12 @@ INSERT INTO [message] (
 -- 最新消息 --
 CREATE TABLE news (
     NEWS_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,        -- 最新消息ID
-    NEWS_NAME VARCHAR(50) NOT NULL,                        -- 最新消息名稱
-    NEWS_CONTENT VARCHAR(3000) NOT NULL,                   -- 最新消息內容
+    NEWS_NAME NVARCHAR(50) NOT NULL,                       -- 最新消息名稱
+    NEWS_TYPE VARCHAR(20),                                 -- 最新消息類型 (news:消息 event:活動 exhibition:展覽 update:更新)
+    NEWS_SUMMARY NVARCHAR(300),                            -- 最新消息摘要
+    NEWS_CONTENT NVARCHAR(3000) NOT NULL,                  -- 最新消息內容 (每一行為一個段落)
+    NEWS_PICTURE NVARCHAR(300),                            -- 最新消息圖片路徑
+    NEWS_LINK_TEXT NVARCHAR(20),                           -- 最新消息連結文字
     NEWS_STATUS INT NOT NULL DEFAULT 1,                    -- 最新消息狀態 (0:下架, 1:上架)
     NEWS_START DATETIME,                                   -- 最新消息開始時間
     NEWS_END DATETIME,                                     -- 最新消息結束時間
@@ -137,32 +141,54 @@ CREATE TABLE news (
 );
 INSERT INTO news (
     NEWS_NAME,
+    NEWS_TYPE,
+    NEWS_SUMMARY,
     NEWS_CONTENT,
+    NEWS_PICTURE,
+    NEWS_LINK_TEXT,
     NEWS_STATUS,
     NEWS_START,
-    NEWS_END,
     NEWS_CREATE_BY,
     NEWS_UPDATE_BY
 ) VALUES
-    ('篆刻展覽', '篆刻展覽資訊', 1, CAST(CONVERT(DATE, GETDATE()) AS DATETIME), DATEADD(DAY, 7, CAST(CONVERT(DATE, GETDATE()) AS DATETIME)),N'傅勝宏',N'傅勝宏'),
-    ('書法展覽', '書法展覽資訊', 1, CAST(CONVERT(DATE, GETDATE()) AS DATETIME), DATEADD(DAY, 7, CAST(CONVERT(DATE, GETDATE()) AS DATETIME)),N'傅勝宏',N'傅勝宏'),
-    ('水墨展覽', '水墨展覽資訊', 1, CAST(CONVERT(DATE, GETDATE()) AS DATETIME), DATEADD(DAY, 7, CAST(CONVERT(DATE, GETDATE()) AS DATETIME)),N'傅勝宏',N'傅勝宏');
+(N'國際藝術大師系列講座', 'event', N'我們邀請到國際知名藝術家王大師來分享他的創作歷程與技法。講座將探討當代藝術的發展趨勢以及藝術創作的靈感來源。', N'一件作品從空白到完成，中間經過多少次猶豫與重來？這場講座從創作者的案頭談起，帶大家看見成品背後的選擇：為什麼用這支筆、為什麼在這裡停住、又為什麼留下這片空白。
+講座分為兩個部分。前半段由王大師回顧自己的創作歷程，談傳統技法如何成為當代創作的養分；後半段聚焦當代藝術的發展趨勢，討論靈感從何而來，以及如何把一個念頭慢慢養成一件作品。
+無論你是正在練習的創作者，或只是喜歡在展覽裡多停留一會兒的觀眾，都歡迎帶著問題前來。', N'/upload/images/news/news1.jpg', N'講座詳情', 1, '20231215', N'傅勝宏', N'傅勝宏'),
+(N'2024年春季特展：色彩的力量', 'exhibition', N'本展覽將展出來自全球的50件精選作品，探索色彩在不同文化和時代中的表現與象徵意義。', N'同樣是紅，可以是印泥的朱、宮牆的赭，也可以是節慶的喜氣。色彩從來不只是視覺，它帶著材料的來歷，也帶著一個時代的觀看方式。
+本次特展集結 50 件來自不同文化與年代的作品，從礦物顏料的取得與研磨談起，一路走到色彩如何承載身分、信仰與情緒。
+建議先遠看整體的色調，再走近觀察筆觸與層次。許多顏色是一層一層疊上去的，靠近時才看得見底下的那一層。', N'/upload/images/news/news2.jpg', N'展覽詳情', 1, '20240320', N'傅勝宏', N'傅勝宏'),
+(N'藝術詞典新增200個專業術語', 'update', N'為了幫助藝術愛好者更好地理解藝術專業知識，我們的藝術詞典新增了200個專業術語的詳細解釋。', N'看展覽或讀圖錄時，常會遇到「皴法」「飛白」「題跋」這類詞彙。它們很精準，卻也容易讓初次接觸的人卻步。
+這次更新加入 200 個常見的專業術語，涵蓋書法、繪畫、篆刻與裝裱，並盡量用日常的語言說明，讓第一次接觸的讀者也能看懂。
+內容會持續增補。如果有想查卻找不到的詞，歡迎告訴我們。', N'/upload/images/news/news1.jpg', N'查看更新', 1, '20231130', N'傅勝宏', N'傅勝宏'),
+(N'新合作夥伴：國立美術館', 'news', N'我們很榮幸宣布與國立美術館達成戰略合作夥伴關係，未來將共同舉辦更多高品質的藝術活動與展覽。', N'好的作品需要被看見，也需要被好好說明。這次合作希望把館藏的深度，與線上平台容易親近的特性結合在一起。
+雙方將從展覽與教育活動開始，共同規劃適合不同年齡與背景的內容，讓藝術不只留在展場裡。
+後續的活動與展覽消息，會陸續在最新消息中公布。', N'/upload/images/news/news2.jpg', N'了解更多', 1, '20231205', N'傅勝宏', N'傅勝宏');
 -- 公告 Banner --
 CREATE TABLE banner (
     BAN_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,         -- 公告BannerID
     NEWS_ID INT NOT NULL,                                  -- 最新消息ID
+    BAN_TITLE NVARCHAR(50),                                -- 公告Banner標題
+    BAN_SUBTITLE NVARCHAR(50),                             -- 公告Banner副標題
+    BAN_DESCRIPTION NVARCHAR(200),                         -- 公告Banner說明
+    BAN_BUTTON_TEXT NVARCHAR(20),                          -- 公告Banner按鈕文字 (點擊後開啟對應的最新消息)
+    BAN_ALIGNMENT VARCHAR(10),                             -- 公告Banner文字位置 (left center right)
     BAN_PICTURE VARCHAR(300),                              -- 公告Banner圖片路徑
     BAN_IMAGE VARCHAR(100),                                -- 公告Banner圖片名稱
     CONSTRAINT banner_news_fk FOREIGN KEY (NEWS_ID) REFERENCES news(NEWS_ID)
 );
 INSERT INTO banner (
     NEWS_ID,
+    BAN_TITLE,
+    BAN_SUBTITLE,
+    BAN_DESCRIPTION,
+    BAN_BUTTON_TEXT,
+    BAN_ALIGNMENT,
     BAN_PICTURE,
     BAN_IMAGE
 ) VALUES
-    (1, N'/upload/images/banner/seal_carving.jpg', N'seal_carving.jpg'),
-    (2, N'/upload/images/banner/calligraphy.jpg', N'calligraphy.jpg'),
-    (3, N'/upload/images/banner/ink_painting.jpg', N'ink_painting.jpg');
+(2, N'探索藝術的奧秘', N'2024 年春季特展', N'來自世界各地的藝術珍品，帶您穿越時空，體驗不同文化的藝術魅力。', N'立即探索', 'left', '/upload/images/banner/banner1.jpg', 'banner1.jpg'),
+(4, N'藝術教育新視野', N'為下一代創造更多可能', N'我們提供多樣化的藝術課程，啟發創造力，培養藝術思維。', N'了解更多', 'center', '/upload/images/banner/banner2.jpg', 'banner2.jpg'),
+(1, N'數字藝術展', N'科技與藝術的完美融合', N'探索當代藝術家如何運用先進技術創造令人驚嘆的數字藝術作品。', N'預約參觀', 'right', '/upload/images/banner/banner3.jpg', 'banner3.jpg');
 -- 學會
 CREATE TABLE group_info (
     GROUP_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,       -- 學會ID
@@ -262,6 +288,10 @@ CREATE TABLE famous_artist (
     FMS_ART_GIVEN_NAME NVARCHAR(10),                       -- 名
     FMS_ART_COURTESY_NAME NVARCHAR(10),                    -- 字
     FMS_ART_PSEUDONYM_NAME NVARCHAR(10),                   -- 號
+    FMS_ART_PERIOD VARCHAR(20),                            -- 時期(ancient:古代 modern:近現代 contemporary:當代)
+    FMS_ART_ERA NVARCHAR(50),                              -- 朝代與生卒年
+    FMS_ART_FIELD NVARCHAR(50),                            -- 領域
+    FMS_ART_WORKS NVARCHAR(200),                           -- 代表作(以「、」分隔)
     FMS_ART_DESCRIPTION NVARCHAR(500),                     -- 知名藝術家介紹
     FMS_ART_PICTURE VARCHAR(300),                          -- 照片路徑
     FMS_ART_IMAGE VARCHAR(100),                            -- 照片名稱
@@ -279,22 +309,47 @@ INSERT INTO famous_artist (
 (N'王福庵',N'm',N'福庵',N'叔明',N'葉舟',N'王福庵（1883年－1965年），字叔明，號葉舟，浙江鄞縣人。他是中國近代著名的書法家、篆刻家，被譽為「近代篆書第一人」。',N'/upload/images/famousArtist/wang_fu_an.jpg',N'wang_fu_an.jpg'),
 (N'齊白石',N'm',N'白石',N'文圭',N'籲吟',N'齊白石（1864年1月22日－1957年9月16日），原名齊純芝，後改名璜，一作璜之，改字白石，號濰翁、老木、公遺、木人、三百石印富翁、借山吟館主者等，湖南湘潭人，近現代中國繪畫、篆刻藝術大師，善於花鳥、山水和人物畫。',N'/upload/images/famousArtist/qi_bai_shi.jpg',N'qi_bai_shi.jpg'
 );
+UPDATE famous_artist SET FMS_ART_PERIOD='modern', FMS_ART_ERA=N'清末民國', FMS_ART_FIELD=N'書法篆刻', FMS_ART_WORKS=N'四君子篆刻作品、嵩陽書院草書對聯' WHERE FMS_ART_NAME=N'王福庵';
+UPDATE famous_artist SET FMS_ART_PERIOD='modern', FMS_ART_ERA=N'1864–1957', FMS_ART_FIELD=N'繪畫篆刻', FMS_ART_WORKS=N'墨蝦、蛙聲十里出山泉' WHERE FMS_ART_NAME=N'齊白石';
+INSERT INTO famous_artist (
+    FMS_ART_NAME,
+    FMS_ART_GENDER,
+    FMS_ART_PERIOD,
+    FMS_ART_ERA,
+    FMS_ART_FIELD,
+    FMS_ART_WORKS,
+    FMS_ART_DESCRIPTION
+) VALUES
+(N'王羲之', 'm', 'ancient', N'東晉・303–361', N'書法', N'蘭亭集序、快雪時晴帖', N'後世尊為「書聖」，行書飄逸流暢，影響歷代書家至深。'),
+(N'顏真卿', 'm', 'ancient', N'唐・709–785', N'書法', N'祭姪文稿、多寶塔碑', N'楷書端莊雄渾，自成「顏體」，行草則情感奔放。'),
+(N'范寬', 'm', 'ancient', N'北宋・約 950–1032', N'繪畫', N'谿山行旅圖', N'以雨點皴描寫關陝山川，氣勢雄偉，是北宋山水的代表。'),
+(N'蘇軾', 'm', 'ancient', N'北宋・1037–1101', N'書法', N'寒食帖、赤壁賦', N'詩文書畫兼擅，「宋四家」之一，書風豐腴而有意趣。'),
+(N'黃公望', 'm', 'ancient', N'元・1269–1354', N'繪畫', N'富春山居圖', N'「元四家」之一，筆墨疏朗簡淡，深刻影響明清山水。'),
+(N'吳昌碩', 'm', 'modern', N'清末民初・1844–1927', N'書畫篆刻', N'臨石鼓文', N'以石鼓文入書、入畫、入印，開創渾厚樸拙的金石畫風。'),
+(N'于右任', 'm', 'modern', N'1879–1964', N'書法', N'標準草書千字文', N'融魏碑於行草，並整理歷代草書，倡導「標準草書」。'),
+(N'張大千', 'm', 'modern', N'1899–1983', N'繪畫', N'廬山圖、長江萬里圖', N'曾赴敦煌臨摹壁畫，晚年以潑墨潑彩開拓山水新境。'),
+(N'劉國松', 'm', 'contemporary', N'1932 年生', N'現代水墨', N'地球何許？', N'「五月畫會」成員，以獨創的紙筋技法推動水墨現代化。'),
+(N'朱銘', 'm', 'contemporary', N'1938–2023', N'雕塑', N'太極系列、人間系列', N'自傳統木雕出發，以大塊面的刀法展現太極的力與靜。'),
+(N'徐冰', 'm', 'contemporary', N'1955 年生', N'當代藝術', N'天書、英文方塊字書法', N'以數千個自創的「偽漢字」，追問文字與意義的關係。');
 -- 作品分類
 CREATE TABLE category (
     CAT_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,         -- 作品分類ID
     CAT_NAME NVARCHAR(30) NOT NULL,                        -- 作品分類名稱
     CAT_KEYWORD NVARCHAR(200) NOT NULL,                    -- 作品分類關鍵字
-    CAT_STATUS INT NOT NULL DEFAULT 1                      -- 狀態(0:不可選 1:可選)
+    CAT_STATUS INT NOT NULL DEFAULT 1,                     -- 狀態(0:不可選 1:可選)
+    CAT_CODE VARCHAR(20)                                   -- 分類代碼(前端篩選與配色使用)
 );
 INSERT INTO category (
     CAT_NAME,
     CAT_KEYWORD,
-    CAT_STATUS
+    CAT_STATUS,
+    CAT_CODE
 ) VALUES
-(N'印章', N'篆刻,印章,書法,雕刻', 1),                        -- 把印章分類的關鍵字綁定
-(N'字畫', N'書法,行書,隸書,篆書', 1),                        -- 把字畫分類的關鍵字綁定
-(N'畫作', N'畫,繪畫,山水畫,花鳥畫,工筆畫,寫意', 1)            -- 把畫作分類的關鍵字綁定
-;
+(N'印章', N'篆刻,印章,書法,雕刻', 1, 'seal'),                        -- 把印章分類的關鍵字綁定
+(N'字畫', N'書法,行書,隸書,篆書', 1, 'calligraphy'),         -- 把字畫分類的關鍵字綁定
+(N'畫作', N'畫,繪畫,山水畫,花鳥畫,工筆畫,寫意', 1, 'painting'), -- 把畫作分類的關鍵字綁定
+(N'陶瓷', N'陶瓷,青瓷,白瓷,彩瓷', 1, 'ceramics'),
+(N'雕塑', N'雕塑,雕刻,玉器,牙雕', 1, 'sculpture');
 -- 作品風格
 CREATE TABLE style (
     STYLE_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,       -- 作品風格ID
@@ -331,7 +386,10 @@ INSERT INTO style (
 (2,N'春秋戰國篆', N'春秋戰國篆', N'春秋戰國篆', 1),
 (2,N'古璽', N'古璽', N'古璽', 1),
 (2,N'簡帛', N'簡帛', N'簡帛', 1),
-(2,N'小篆', N'小篆', N'小篆', 1);
+(2,N'小篆', N'小篆', N'小篆', 1),
+-- 知名作品使用的風格
+(4,N'陶瓷', N'陶瓷', N'陶瓷', 1),
+(5,N'雕塑', N'雕塑', N'雕塑', 1);
 -- 作品
 CREATE TABLE artwork (
     AW_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,          -- 作品ID
@@ -394,11 +452,15 @@ INSERT INTO artwork_pic (
 -- 知名藝術家作品
 CREATE TABLE famous_artwork (
     FMS_AW_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,      -- 知名藝術家作品ID
-    FMS_ART_ID INT NOT NULL,                               -- 知名藝術家ID
+    FMS_ART_ID INT,                                        -- 知名藝術家ID(窯口或佚名等未建檔的作者為 NULL)
     CAT_ID INT NOT NULL,                                   -- 分類ID
     STYLE_ID INT NOT NULL,                                 -- 風格ID
     FMS_AW_TITLE NVARCHAR(100) NOT NULL,                   -- 知名藝術家作品名稱
     FMS_AW_DIMENSION NVARCHAR(100),                        -- 知名藝術家作品尺寸(長×寬×高)
+    FMS_AW_CREATOR NVARCHAR(50),                           -- 作者或窯口(NULL 時使用知名藝術家姓名)
+    FMS_AW_ERA NVARCHAR(50),                               -- 年代
+    FMS_AW_MEDIUM NVARCHAR(50),                            -- 材質
+    FMS_AW_COLLECTION NVARCHAR(50),                        -- 收藏單位
     FMS_AW_STATUS INT NOT NULL DEFAULT 1,                  -- 知名藝術家作品展示(0:不展示 1:展示)
     FMS_AW_CREATE_BY NVARCHAR(100) NOT NULL,               -- 知名藝術家作品建立人
     FMS_AW_CREATE_DATE DATETIME2(3) DEFAULT SYSDATETIME(), -- 知名藝術家作品建立時間
@@ -422,6 +484,32 @@ INSERT INTO famous_artwork (
 (1, 2, 11, N'嵩陽書院草書對聯', N'100cm x 30cm', 1, N'傅勝宏', N'傅勝宏'),   -- 作品 2：由王福庵創作，分類:字畫，風格:寫意
 (2, 3, 4, N'螞蟻工筆畫', N'20cm x 20cm', 1, N'傅勝宏', N'傅勝宏'),          -- 作品 3：由齊白石創作，分類:畫作，風格:寫意
 (2, 3, 2, N'荷花寫意畫', N'50cm x 70cm', 1, N'傅勝宏', N'傅勝宏');          -- 作品 4：由齊白石創作，分類:畫作，風格:寫意
+INSERT INTO famous_artwork (
+    FMS_ART_ID,
+    CAT_ID,
+    STYLE_ID,
+    FMS_AW_TITLE,
+    FMS_AW_DIMENSION,
+    FMS_AW_STATUS,
+    FMS_AW_CREATOR,
+    FMS_AW_ERA,
+    FMS_AW_MEDIUM,
+    FMS_AW_COLLECTION,
+    FMS_AW_CREATE_BY,
+    FMS_AW_UPDATE_BY
+) VALUES
+(5, 3, 7, N'谿山行旅圖', NULL, 1, N'范寬', N'北宋', N'絹本水墨', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(3, 2, 12, N'快雪時晴帖', NULL, 1, N'王羲之（唐摹本）', N'東晉', N'紙本行書', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 4, 20, N'青瓷無紋水仙盆', NULL, 1, N'汝窯', N'北宋', N'青瓷', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 5, 21, N'翠玉白菜', NULL, 1, N'佚名', N'清', N'翠玉', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 3, 7, N'早春圖', NULL, 1, N'郭熙', N'北宋・1072', N'絹本淺設色', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(4, 2, 12, N'祭姪文稿', NULL, 1, N'顏真卿', N'唐・758', N'紙本行書', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 4, 20, N'鬥彩雞缸杯', NULL, 1, N'景德鎮窯', N'明・成化', N'鬥彩瓷', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 5, 21, N'雕橄欖核舟', NULL, 1, N'陳祖章', N'清・1737', N'橄欖核', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(7, 3, 7, N'富春山居圖', NULL, 1, N'黃公望', N'元・1350', N'紙本水墨（無用師卷）', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(6, 2, 12, N'寒食帖', NULL, 1, N'蘇軾', N'北宋', N'紙本行書', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 4, 20, N'白瓷嬰兒枕', NULL, 1, N'定窯', N'北宋', N'白瓷', N'國立故宮博物院', N'傅勝宏', N'傅勝宏'),
+(NULL, 3, 4, N'清明上河圖', NULL, 1, N'張擇端', N'北宋', N'絹本設色', N'北京故宮博物院', N'傅勝宏', N'傅勝宏');
 -- 知名藝術家作品圖片
 CREATE TABLE famous_artwork_pic (
     FMS_AW_PIC_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,  -- 知名藝術家作品圖片ID

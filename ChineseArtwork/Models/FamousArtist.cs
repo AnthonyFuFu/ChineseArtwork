@@ -23,5 +23,13 @@ public partial class FamousArtist
 
     public string? FmsArtImage { get; set; }
 
+    public string? FmsArtPeriod { get; set; }
+
+    public string? FmsArtEra { get; set; }
+
+    public string? FmsArtField { get; set; }
+
+    public string? FmsArtWorks { get; set; }
+
     public virtual ICollection<FamousArtwork> FamousArtworks { get; set; } = new List<FamousArtwork>();
 }

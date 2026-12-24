@@ -25,5 +25,13 @@ public partial class News
 
     public DateTime? NewsUpdateDate { get; set; }
 
+    public string? NewsType { get; set; }
+
+    public string? NewsSummary { get; set; }
+
+    public string? NewsPicture { get; set; }
+
+    public string? NewsLinkText { get; set; }
+
     public virtual ICollection<Banner> Banners { get; set; } = new List<Banner>();
 }

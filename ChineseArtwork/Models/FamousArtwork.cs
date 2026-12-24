@@ -7,7 +7,7 @@ public partial class FamousArtwork
 {
     public int FmsAwId { get; set; }
 
-    public int FmsArtId { get; set; }
+    public int? FmsArtId { get; set; }
 
     public int CatId { get; set; }
 
@@ -27,11 +27,19 @@ public partial class FamousArtwork
 
     public DateTime? FmsAwUpdateDate { get; set; }
 
+    public string? FmsAwCreator { get; set; }
+
+    public string? FmsAwEra { get; set; }
+
+    public string? FmsAwMedium { get; set; }
+
+    public string? FmsAwCollection { get; set; }
+
     public virtual Category Cat { get; set; } = null!;
 
     public virtual ICollection<FamousArtworkPic> FamousArtworkPics { get; set; } = new List<FamousArtworkPic>();
 
-    public virtual FamousArtist FmsArt { get; set; } = null!;
+    public virtual FamousArtist? FmsArt { get; set; }
 
     public virtual Style Style { get; set; } = null!;
 }

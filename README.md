@@ -52,7 +52,12 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 |------|------|------|
 | `GET` | `/api/member` | 會員列表 |
 | `GET` | `/api/member/{id}` | 單一會員 |
-| `POST` | `/api/image/upload` | 上傳圖片並以 **ImageSharp** 壓縮縮圖 |
+| `POST` | `/api/image/upload` | 上傳圖片並以 **ImageSharp** 壓縮縮圖（須先登入後台，未登入回 401） |
+| `GET` | `/api/dictionary/characters?q=河林` | 每個字的字形圖片 |
+| `GET` | `/api/dictionary/styles` | 字典收錄的書體 |
+| `GET` | `/api/dictionary/radicals` | 214 部首與所屬的字 |
+| `GET` | `/api/news`、`/api/news/banners` | 上架中的最新消息與首頁橫幅 |
+| `GET` | `/api/famousArtist`、`/api/famousArtwork` | 知名藝術家與作品 |
 
 ## 🛠 技術棧
 

@@ -78,6 +78,10 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             entity.NewsStatus = model.NewsStatus;
             entity.NewsStart = model.NewsStart;
             entity.NewsEnd = model.NewsEnd;
+            entity.NewsType = model.NewsType;
+            entity.NewsSummary = model.NewsSummary;
+            entity.NewsPicture = model.NewsPicture;
+            entity.NewsLinkText = model.NewsLinkText;
             entity.NewsUpdateBy = User?.Identity?.Name ?? "admin";
             entity.NewsUpdateDate = DateTime.Now;
 

@@ -12,6 +12,27 @@
         <input type="text" name="NewsName" class="form-control" required maxlength="50" />
     </div>
     <div class="mb-3">
+        <label class="form-label">類型</label>
+        <select name="NewsType" class="form-select">
+            <option value="news">消息</option>
+            <option value="event">活動</option>
+            <option value="exhibition">展覽</option>
+            <option value="update">更新</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">摘要</label>
+        <input type="text" name="NewsSummary" class="form-control" maxlength="300" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">圖片路徑</label>
+        <input type="text" name="NewsPicture" class="form-control" maxlength="300" placeholder="/upload/images/news/檔名.jpg" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">連結文字</label>
+        <input type="text" name="NewsLinkText" class="form-control" maxlength="20" placeholder="查看詳情" />
+    </div>
+    <div class="mb-3">
         <label class="form-label">內容 <span class="text-danger">*</span></label>
         <textarea name="NewsContent" class="form-control" rows="8" required maxlength="3000"></textarea>
     </div>

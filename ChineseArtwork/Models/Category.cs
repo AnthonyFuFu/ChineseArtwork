@@ -13,6 +13,8 @@ public partial class Category
 
     public int CatStatus { get; set; }
 
+    public string? CatCode { get; set; }
+
     public virtual ICollection<Artwork> Artworks { get; set; } = new List<Artwork>();
 
     public virtual ICollection<FamousArtwork> FamousArtworks { get; set; } = new List<FamousArtwork>();

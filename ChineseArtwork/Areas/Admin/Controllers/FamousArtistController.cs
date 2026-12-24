@@ -77,6 +77,11 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             entity.FmsArtCourtesyName = model.FmsArtCourtesyName;
             entity.FmsArtPseudonymName = model.FmsArtPseudonymName;
             entity.FmsArtDescription = model.FmsArtDescription;
+            entity.FmsArtPeriod = model.FmsArtPeriod;
+            entity.FmsArtEra = model.FmsArtEra;
+            entity.FmsArtField = model.FmsArtField;
+            entity.FmsArtWorks = model.FmsArtWorks;
+            entity.FmsArtPicture = model.FmsArtPicture;
 
             await _context.SaveChangesAsync();
             return RedirectToAction("Index");

@@ -22,6 +22,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/Admin/Account/Login";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
 
+        // API 未登入時回 401，不要轉址到登入頁
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            else
+                context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+
     });
 
 builder.Services.AddAuthorization();
@@ -73,7 +83,15 @@ if (!app.Environment.IsDevelopment())
 app.MapRazorPages();
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // 圖片存在 NAS，讓瀏覽器快取一天，減少重複讀取
+        if (context.Context.Request.Path.StartsWithSegments("/upload"))
+            context.Context.Response.Headers.CacheControl = "public,max-age=86400";
+    }
+});
 
 app.UseRouting();
 

@@ -322,6 +322,22 @@ public partial class ChineseArtworkContext : DbContext
 
             entity.ToTable("banner");
 
+            entity.Property(e => e.BanTitle)
+                .HasMaxLength(50)
+                .HasColumnName("BAN_TITLE");
+            entity.Property(e => e.BanSubtitle)
+                .HasMaxLength(50)
+                .HasColumnName("BAN_SUBTITLE");
+            entity.Property(e => e.BanDescription)
+                .HasMaxLength(200)
+                .HasColumnName("BAN_DESCRIPTION");
+            entity.Property(e => e.BanButtonText)
+                .HasMaxLength(20)
+                .HasColumnName("BAN_BUTTON_TEXT");
+            entity.Property(e => e.BanAlignment)
+                .HasMaxLength(10)
+                .IsUnicode(false)
+                .HasColumnName("BAN_ALIGNMENT");
             entity.Property(e => e.BanId).HasColumnName("BAN_ID");
             entity.Property(e => e.BanImage)
                 .HasMaxLength(100)
@@ -345,6 +361,10 @@ public partial class ChineseArtworkContext : DbContext
 
             entity.ToTable("category");
 
+            entity.Property(e => e.CatCode)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("CAT_CODE");
             entity.Property(e => e.CatId).HasColumnName("CAT_ID");
             entity.Property(e => e.CatKeyword)
                 .HasMaxLength(200)
@@ -477,6 +497,19 @@ public partial class ChineseArtworkContext : DbContext
 
             entity.ToTable("famous_artist");
 
+            entity.Property(e => e.FmsArtPeriod)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("FMS_ART_PERIOD");
+            entity.Property(e => e.FmsArtEra)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_ART_ERA");
+            entity.Property(e => e.FmsArtField)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_ART_FIELD");
+            entity.Property(e => e.FmsArtWorks)
+                .HasMaxLength(200)
+                .HasColumnName("FMS_ART_WORKS");
             entity.Property(e => e.FmsArtId).HasColumnName("FMS_ART_ID");
             entity.Property(e => e.FmsArtCourtesyName)
                 .HasMaxLength(10)
@@ -518,6 +551,18 @@ public partial class ChineseArtworkContext : DbContext
 
             entity.HasIndex(e => e.FmsAwStatus, "idx_famous_artwork_status");
 
+            entity.Property(e => e.FmsAwCreator)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_AW_CREATOR");
+            entity.Property(e => e.FmsAwEra)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_AW_ERA");
+            entity.Property(e => e.FmsAwMedium)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_AW_MEDIUM");
+            entity.Property(e => e.FmsAwCollection)
+                .HasMaxLength(50)
+                .HasColumnName("FMS_AW_COLLECTION");
             entity.Property(e => e.FmsAwId).HasColumnName("FMS_AW_ID");
             entity.Property(e => e.CatId).HasColumnName("CAT_ID");
             entity.Property(e => e.FmsArtId).HasColumnName("FMS_ART_ID");
@@ -774,10 +819,22 @@ public partial class ChineseArtworkContext : DbContext
 
             entity.ToTable("news");
 
+            entity.Property(e => e.NewsType)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("NEWS_TYPE");
+            entity.Property(e => e.NewsSummary)
+                .HasMaxLength(300)
+                .HasColumnName("NEWS_SUMMARY");
+            entity.Property(e => e.NewsPicture)
+                .HasMaxLength(300)
+                .HasColumnName("NEWS_PICTURE");
+            entity.Property(e => e.NewsLinkText)
+                .HasMaxLength(20)
+                .HasColumnName("NEWS_LINK_TEXT");
             entity.Property(e => e.NewsId).HasColumnName("NEWS_ID");
             entity.Property(e => e.NewsContent)
                 .HasMaxLength(3000)
-                .IsUnicode(false)
                 .HasColumnName("NEWS_CONTENT");
             entity.Property(e => e.NewsCreateBy)
                 .HasMaxLength(100)
@@ -791,7 +848,6 @@ public partial class ChineseArtworkContext : DbContext
                 .HasColumnName("NEWS_END");
             entity.Property(e => e.NewsName)
                 .HasMaxLength(50)
-                .IsUnicode(false)
                 .HasColumnName("NEWS_NAME");
             entity.Property(e => e.NewsStart)
                 .HasColumnType("datetime")

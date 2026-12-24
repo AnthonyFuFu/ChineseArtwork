@@ -32,6 +32,30 @@
         </select>
     </div>
     <div class="mb-3">
+        <label class="form-label">時期</label>
+        <select name="FmsArtPeriod" class="form-select">
+            <option value="ancient">古代</option>
+            <option value="modern">近現代</option>
+            <option value="contemporary">當代</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">朝代與生卒年</label>
+        <input type="text" name="FmsArtEra" class="form-control" maxlength="50" placeholder="唐・709–785" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">領域</label>
+        <input type="text" name="FmsArtField" class="form-control" maxlength="50" placeholder="書法" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">代表作</label>
+        <input type="text" name="FmsArtWorks" class="form-control" maxlength="200" placeholder="多件作品以「、」分隔" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">照片路徑</label>
+        <input type="text" name="FmsArtPicture" class="form-control" maxlength="300" placeholder="/upload/images/famousArtist/檔名.jpg" />
+    </div>
+    <div class="mb-3">
         <label class="form-label">簡介</label>
         <textarea name="FmsArtDescription" class="form-control" rows="6" maxlength="500"></textarea>
     </div>
