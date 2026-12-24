@@ -1,0 +1,229 @@
+@model ChineseArtwork.Models.Dictionary
+@{
+    ViewData["Title"] = "編輯漢字";
+    var radicals = ViewBag.Radicals as IEnumerable<ChineseArtwork.Models.Radical> ?? Enumerable.Empty<ChineseArtwork.Models.Radical>();
+    var styles = ViewBag.Styles as IEnumerable<ChineseArtwork.Models.Style> ?? Enumerable.Empty<ChineseArtwork.Models.Style>();
+}
+
+<h4>編輯漢字</h4>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.DictId">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">漢字 <span class="text-danger">*</span></label>
+        <input type="text" name="DictWord" value="@Model.DictWord" class="form-control" required maxlength="20" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">部首 <span class="text-danger">*</span></label>
+        <select name="RadicalId" class="form-select" required>
+            <option value="">請選擇部首</option>
+            @foreach (var r in radicals)
+            {
+                <option value="@r.RadicalId" selected="@(r.RadicalId == Model.RadicalId ? "selected" : null)">
+                    @r.RadicalWord (@(r.RadicalStrokes?.ToString() ?? "?")畫)
+                </option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">筆畫數 <span class="text-danger">*</span></label>
+        <input type="number" name="DictStrokes" value="@Model.DictStrokes" class="form-control" required min="1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">總筆畫 <span class="text-danger">*</span></label>
+        <input type="number" name="DictTatolStrokes" value="@Model.DictTatolStrokes" class="form-control" required min="1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">描述</label>
+        <textarea name="DictDescription" class="form-control" rows="4" maxlength="500">@Model.DictDescription</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">儲存</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+</form>
+
+<hr class="my-5" />
+
+<div class="portfolio gutters grid img-container">
+    <div class="grid-sizer col-sm-12 col-md-6 col-lg-3"></div>
+    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port1.png" title="篆書範例 1">
+            <div class="project_box_one">
+                <img src="~/images/admin/port1.png" alt="port1">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>篆書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port2.png" title="隸書範例 1">
+            <div class="project_box_one">
+                <img src="~/images/admin/port2.png" alt="port2">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>隸書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-10 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port3.png" title="楷書範例 1">
+            <div class="project_box_one">
+                <img src="~/images/admin/port3.png" alt="port3">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>楷書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-11 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port4.png" title="草書範例 1">
+            <div class="project_box_one">
+                <img src="~/images/admin/port4.png" alt="port4">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>草書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-12 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port5.png" title="行書範例 1">
+            <div class="project_box_one">
+                <img src="~/images/admin/port5.png" alt="port5">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>行書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port6.png" title="篆書範例 2">
+            <div class="project_box_one">
+                <img src="~/images/admin/port6.png" alt="port6">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>篆書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port7.png" title="隸書範例 2">
+            <div class="project_box_one">
+                <img src="~/images/admin/port7.png" alt="port7">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>隸書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-10 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port8.png" title="楷書範例 2">
+            <div class="project_box_one">
+                <img src="~/images/admin/port8.png" alt="port8">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>楷書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-11 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port9.png" title="草書範例 2">
+            <div class="project_box_one">
+                <img src="~/images/admin/port9.png" alt="port9">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>草書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-12 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port10.png" title="行書範例 2">
+            <div class="project_box_one">
+                <img src="~/images/admin/port10.png" alt="port10">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>行書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port11.png" title="篆書範例 3">
+            <div class="project_box_one">
+                <img src="~/images/admin/port11.png" alt="port11">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>篆書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
+        <a href="~/images/admin/port4.png" title="隸書範例 3">
+            <div class="project_box_one">
+                <img src="~/images/admin/port4.png" alt="port4">
+                <div class="product_info">
+                    <div class="product_info_text">
+                        <div class="product_info_text_inner">
+                            <i class="ion ion-plus"></i>
+                            <h4>隸書</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

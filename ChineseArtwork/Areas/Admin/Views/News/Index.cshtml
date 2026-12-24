@@ -1,0 +1,76 @@
+@model IEnumerable<ChineseArtwork.Models.News>
+@{
+    ViewData["Title"] = "News";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">消息管理</h4>
+    <a asp-action="Create" class="dict-btn-add">+ 新增消息</a>
+</div>
+
+<div class="table-responsive">
+    <table id="newsTable" class="table dict-table w-100">
+        <thead>
+            <tr>
+                <th>標題</th>
+                <th>狀態</th>
+                <th>上架時間</th>
+                <th>下架時間</th>
+                <th>建立時間</th>
+                <th>建立者</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.NewsName</td>
+                    <td>
+                        @if (item.NewsStatus == 1)
+                        {
+                            <span class="badge bg-success">啟用</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">停用</span>
+                        }
+                    </td>
+                    <td>@(item.NewsStart?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@(item.NewsEnd?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@(item.NewsCreateDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@item.NewsCreateBy</td>
+                    <td><a asp-action="Edit" asp-route-id="@item.NewsId" class="dict-btn-edit">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#newsTable').DataTable({
+                pageLength: 20,
+                lengthMenu: [[20, 50, 100], [20, 50, 100]],
+                language: {
+                    lengthMenu: '顯示 _MENU_ 筆',
+                    zeroRecords: '查無資料',
+                    info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆',
+                    infoEmpty: '共 0 筆',
+                    infoFiltered: '（共 _MAX_ 筆中篩選）',
+                    search: '搜尋：',
+                    paginate: { next: '›', previous: '‹' }
+                },
+                columnDefs: [{ orderable: false, targets: 6 }],
+                order: [],
+                autoWidth: false
+            });
+        });
+    </script>
+}

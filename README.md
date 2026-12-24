@@ -70,7 +70,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 ## 🗃️ 資料模型
 
 <div align="center">
-  <img src="chineseArtwork/ER%20Model.png" alt="ER Model" width="85%" />
+  <img src="ChineseArtwork/ER%20Model.png" alt="ER Model" width="85%" />
 </div>
 
 | 領域 | 資料表 |
@@ -81,7 +81,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 | 使用者 | `Artist` 藝術家（後台帳號）、`Authority` / `Function` 權限、`Member` 會員、`GroupInfo` / `Association` 社團 |
 | 互動 | `News` 消息、`Banner` 輪播、`ChatRoom` / `Message` 聊天 |
 
-完整建表語法：[`ChineseArtworkSQL.sql`](chineseArtwork/ChineseArtworkSQL.sql)
+完整建表語法：[`ChineseArtworkSQL.sql`](ChineseArtwork/ChineseArtworkSQL.sql)
 
 ## 🕸️ 字典資料來源
 
@@ -99,7 +99,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 ## 📂 專案結構
 
 ```text
-chineseArtwork/
+ChineseArtwork/
 ├── Areas/Admin/
 │   ├── Controllers/        # 後台：Account、Dictionary、FamousArtist、Poetry、Group、Member、News…
 │   ├── Components/         # View Component：SideMenu、Breadcrumb
@@ -127,7 +127,7 @@ chineseArtwork/
 
 ### 1. 建立資料庫
 
-在 SQL Server 執行 [`ChineseArtworkSQL.sql`](chineseArtwork/ChineseArtworkSQL.sql)，建立 `chinese_artwork` 資料庫。連線字串設定在 `appsettings.json`：
+在 SQL Server 執行 [`ChineseArtworkSQL.sql`](ChineseArtwork/ChineseArtworkSQL.sql)，建立 `chinese_artwork` 資料庫。連線字串設定在 `appsettings.json`：
 
 ```json
 "ConnectionStrings": {
@@ -140,13 +140,13 @@ chineseArtwork/
 字典字形圖片存放在 Google Drive（[下載 dictionary.rar](https://drive.google.com/file/d/11fFFggjRU-KfiBxd6xyAIFTA-UFcb_d_/view?usp=sharing)），解壓縮後放到：
 
 ```text
-chineseArtwork/wwwroot/upload/images/dictionary
+ChineseArtwork/wwwroot/upload/images/dictionary
 ```
 
 ### 3. 啟動
 
 ```bash
-cd chineseArtwork
+cd ChineseArtwork
 dotnet restore
 dotnet run
 ```

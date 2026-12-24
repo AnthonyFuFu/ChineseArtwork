@@ -35,11 +35,11 @@ jobs:
             nuget-${{ runner.os }}-
 
       - name: Restore dependencies
-        run: dotnet restore chineseArtwork.sln
+        run: dotnet restore ChineseArtwork.sln
 
       # 專案目前沒有測試專案，先以 Release 建置確認能編譯；之後加了測試專案再補 dotnet test
       - name: Build
-        run: dotnet build chineseArtwork.sln --configuration Release --no-restore
+        run: dotnet build ChineseArtwork.sln --configuration Release --no-restore
 
       - name: Calculate release tag
         id: version

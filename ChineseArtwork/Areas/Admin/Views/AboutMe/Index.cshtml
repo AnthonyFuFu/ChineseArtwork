@@ -1,0 +1,71 @@
+@model ChineseArtwork.Models.Artist
+@{
+    ViewData["Title"] = "AboutMe";
+    var profilePic = string.IsNullOrEmpty(Model.ArtPicture) ? "~/images/admin/user.png" : Model.ArtPicture;
+    var bgImage = string.IsNullOrEmpty(Model.ArtImage) ? "~/images/admin/banner1.jpg" : Model.ArtImage;
+    var description = string.IsNullOrEmpty(Model.ArtDescription)
+        ? "尚未填寫個人介紹。"
+        : Model.ArtDescription;
+    var artName = string.IsNullOrEmpty(Model.ArtName) ? "" : Model.ArtName;
+    var artCourtesyName = string.IsNullOrEmpty(Model.ArtCourtesyName) ? "" : Model.ArtCourtesyName;
+    var artPseudonymName = string.IsNullOrEmpty(Model.ArtPseudonymName) ? "" : Model.ArtPseudonymName;
+}
+
+<div>
+    <div class="img_card">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-7 content_section">
+                <div class="content_box">
+                    <div class="content_box_inner">
+                        <div>
+                            <h3>關於我</h3>
+                            <p>@description</p>
+
+                            <!--=================== counter start====================-->
+                            <div class="pt50">
+                                <div class="row justify-content-center">
+                                    <div class="col-12 col-md-4">
+                                        <div class="counter_box">
+                                            <div class="divider"></div>
+                                            <span class="counter">12</span>
+                                            <h5>Years of experience</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="counter_box">
+                                            <div class="divider"></div>
+                                            <span class="counter">257</span>
+                                            <h5>Happy clients</h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="counter_box">
+                                            <div class="divider"></div>
+                                            <span class="counter">192</span>
+                                            <h5>Projects completed</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--=================== counter end====================-->
+                        </div>
+
+                        <!--===================profile card start====================-->
+                        <div class="testimonial_carousel mt50">
+                            <div class="testimonial_box">
+                                <p>@description</p>
+                                <div class="testimonial_author">
+                                    <img src="@profilePic" alt="@Model.ArtName">
+                                    <h5>@artName</h5>
+                                    <p>藝術家 <span>@artCourtesyName</span><span>@artPseudonymName</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <!--===================profile card end====================-->
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-5 img_section" style="background-image: url('@Url.Content(bgImage)');"></div>
+        </div>
+    </div>
+</div>
