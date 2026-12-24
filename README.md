@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖌️ chineseArtwork（中華書畫藝術網）
+# 🖌️ ChineseArtwork（中華書畫藝術網）
 
 **書法字典・歷代名家・古典詩詞，以 ASP.NET Core MVC 打造的書畫藝術內容管理系統**
 
@@ -11,7 +11,7 @@
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-4-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![Python](https://img.shields.io/badge/Python-資料爬取-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-🔗 前台 Angular 版本：[chinese_artwork_angular](https://github.com/AnthonyFuFu/chinese_artwork_angular)
+🔗 前台 Angular 版本：[chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork)
 
 [功能特色](#-功能特色) ・
 [技術棧](#-技術棧) ・
@@ -26,10 +26,10 @@
 
 ## 📖 專案簡介
 
-chineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
+ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
 
 - ⚙️ **本專案**：後台管理系統（ASP.NET Core MVC + Razor），以及提供給前台使用的 Web API
-- 🖥️ **前台**：[chinese_artwork_angular](https://github.com/AnthonyFuFu/chinese_artwork_angular)，Angular 21 + SSR
+- 🖥️ **前台**：[chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork)，Angular 21 + SSR
 
 ## ✨ 功能特色
 
