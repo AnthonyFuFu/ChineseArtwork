@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖌️ 墨池集 ChineseArtwork
+# 🖌️ 墨山河 ChineseArtwork
 
 **書法字典・歷代名家・古典詩詞，以 ASP.NET Core 打造的書畫藝術內容管理系統**
 
@@ -25,7 +25,7 @@
 
 ## 📖 專案簡介
 
-「墨池集」是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
+「墨山河」是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
 
 - ⚙️ **本專案**：後台管理系統（ASP.NET Core MVC + Razor），以及提供給前台使用的 Web API
 - 🖥️ **前台**：[chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork)，Angular 21 + SSR

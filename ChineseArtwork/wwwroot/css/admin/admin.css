@@ -1,4 +1,4 @@
-/* 墨池集後台：黑、金、象牙白。金色只用在線條、數據與目前位置，大面積留給黑與白 */
+/* 墨山河後台：黑、金、象牙白。金色只用在線條、數據與目前位置，大面積留給黑與白 */
 :root {
   --black: #141315;
   --black-soft: #1f1d20;
@@ -59,18 +59,7 @@ img { max-width: 100%; }
 .brand b { display: block; color: #fff; font: 700 1.1rem/1.3 var(--serif); letter-spacing: 0.1em; }
 .brand small { color: var(--gold); letter-spacing: 0.08em; }
 
-.seal {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--gold);
-  outline: 1px solid rgb(200 174 120 / 0.35);
-  outline-offset: 3px;
-  color: var(--gold);
-  font: 700 1.4rem/1 var(--serif);
-}
+.brand-mark { flex: none; width: 48px; height: 48px; color: var(--gold); }
 
 .nav-heading { margin: 14px 24px 4px; color: #948c7d; font-size: 0.78rem; }
 
