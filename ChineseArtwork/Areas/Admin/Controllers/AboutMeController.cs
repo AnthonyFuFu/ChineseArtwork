@@ -1,36 +1,56 @@
-using ChineseArtwork.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using ChineseArtwork.Areas.Admin.ViewModels;
+using ChineseArtwork.Models;
+using ChineseArtwork.Services;
+using ChineseArtwork.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Area("Admin")]
-    [Authorize]
-    public class AboutMeController : Controller
+    /// <summary>登入者自己的資料與密碼</summary>
+    public class AboutMeController(ChineseArtworkContext context, IImageService images, IPasswordService passwords) : AdminController(context)
     {
-        private readonly ChineseArtworkContext _context;
+        [HttpGet]
+        public async Task<IActionResult> Index() => await FindMeAsync() is { } me ? await PageAsync(me) : Challenge();
 
-        public AboutMeController(ChineseArtworkContext context)
+        [HttpPost, ActionName("Index")]
+        public async Task<IActionResult> Save()
         {
-            _context = context;
+            if (await FindMeAsync() is not { } me) return Challenge();
+            await BindAsync(me, "ArtPhone", "ArtEmail", "ArtGender", "ArtCourtesyName", "ArtPseudonymName", "ArtBirthday", "ArtDescription");
+            me.ArtPicture = await StoreImageAsync(images, "artist", me.ArtPicture);
+            if (!ModelState.IsValid) return await PageAsync(me);
+
+            me.ArtImage = Path.GetFileName(me.ArtPicture);
+            await Db.SaveChangesAsync();
+            Notify("已儲存個人資料");
+            return RedirectToAction("Index");
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult Password() => View(new PasswordViewModel());
+
+        [HttpPost]
+        public async Task<IActionResult> Password(PasswordViewModel form)
         {
-            var artistIdStr = User.FindFirst("ArtistId")?.Value
-                           ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (await FindMeAsync() is not { } me) return Challenge();
+            if (ModelState.IsValid && !passwords.VerifyPassword(me.ArtPassword, form.Current))
+                ModelState.AddModelError(nameof(form.Current), "目前的密碼不正確");
+            if (!ModelState.IsValid) return View(form);
 
-            if (!int.TryParse(artistIdStr, out int artistId))
-                return RedirectToAction("Login", "Account");
+            me.ArtPassword = passwords.HashPassword(form.New);
+            await Db.SaveChangesAsync();
+            Notify("密碼已更新，下次請用新密碼登入");
+            return RedirectToAction("Index");
+        }
 
-            var artist = await _context.Artists.FirstOrDefaultAsync(a => a.ArtId == artistId);
-            if (artist == null)
-                return RedirectToAction("Login", "Account");
+        private async Task<Artist?> FindMeAsync() =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? await Db.Artists.FindAsync(id) : null;
 
-            return View(artist);
+        private async Task<IActionResult> PageAsync(Artist me)
+        {
+            ViewBag.Contribution = (await Contributions.CountAsync(Db, null)).Find(c => c.Name == me.ArtName);
+            return View("Index", me);
         }
     }
 }

@@ -1,57 +1,24 @@
-@model ChineseArtwork.Models.News
+@model News
 @{
-    ViewData["Title"] = "編輯消息";
+    var isNew = Model.NewsId == 0;
+    ViewData["Title"] = isNew ? "新增消息" : Model.NewsName;
+    ViewData["Back"] = "最新消息";
 }
-
-<h4>編輯消息</h4>
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
-
-<form method="post" asp-action="Edit" asp-route-id="@Model.NewsId">
-    @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label">標題 <span class="text-danger">*</span></label>
-        <input type="text" name="NewsName" value="@Model.NewsName" class="form-control" required maxlength="50" />
+<form method="post" class="editor wide-left" enctype="multipart/form-data">
+    <div class="card">
+        <field for="NewsName" label="標題" />
+        <field for="NewsSummary" label="摘要" type="textarea" rows="3" hint="顯示在首頁卡片上" />
+        <field for="NewsContent" label="內容" type="textarea" rows="12" hint="每一行會成為一個段落" />
+        <field for="NewsLinkText" label="按鈕文字" placeholder="閱讀全文" />
+        <partial name="_FormActions" model="@(isNew ? null : $"「{Model.NewsName}」會從網站與 App 移除；只想暫時隱藏可以改成下架。")" />
     </div>
-    <div class="mb-3">
-        <label class="form-label">類型</label>
-        <select name="NewsType" class="form-select">
-            <option value="news" selected="@(Model.NewsType == "news" ? "selected" : null)">消息</option>
-            <option value="event" selected="@(Model.NewsType == "event" ? "selected" : null)">活動</option>
-            <option value="exhibition" selected="@(Model.NewsType == "exhibition" ? "selected" : null)">展覽</option>
-            <option value="update" selected="@(Model.NewsType == "update" ? "selected" : null)">更新</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">摘要</label>
-        <input type="text" name="NewsSummary" value="@Model.NewsSummary" class="form-control" maxlength="300" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">圖片路徑</label>
-        <input type="text" name="NewsPicture" value="@Model.NewsPicture" class="form-control" maxlength="300" placeholder="/upload/images/news/檔名.jpg" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">連結文字</label>
-        <input type="text" name="NewsLinkText" value="@Model.NewsLinkText" class="form-control" maxlength="20" placeholder="查看詳情" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">內容 <span class="text-danger">*</span></label>
-        <textarea name="NewsContent" class="form-control" rows="8" required maxlength="3000">@Model.NewsContent</textarea>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">狀態</label>
-        <select name="NewsStatus" class="form-select">
-            <option value="1" selected="@(Model.NewsStatus == 1 ? "selected" : null)">啟用</option>
-            <option value="0" selected="@(Model.NewsStatus == 0 ? "selected" : null)">停用</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">上架時間</label>
-        <input type="datetime-local" name="NewsStart" value="@(Model.NewsStart?.ToString("yyyy-MM-ddTHH:mm"))" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">下架時間</label>
-        <input type="datetime-local" name="NewsEnd" value="@(Model.NewsEnd?.ToString("yyyy-MM-ddTHH:mm"))" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">儲存</button>
-    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+    <aside>
+        <div class="card">
+            <field for="NewsType" label="類型" items="Options.NewsType" />
+            <field for="NewsStatus" label="狀態" items="Options.Published" />
+            <field for="NewsStart" label="上架時間" type="datetime-local" />
+            <field for="NewsEnd" label="下架時間" type="datetime-local" hint="留空表示一直顯示" />
+        </div>
+        <div class="card"><partial name="_ImageField" model="Model.NewsPicture" /></div>
+    </aside>
 </form>

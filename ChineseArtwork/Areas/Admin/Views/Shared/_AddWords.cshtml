@@ -1,0 +1,7 @@
+@model IEnumerable<string>
+<div class="words">
+    @foreach (var word in Model)
+    {
+        <a asp-controller="Dictionary" asp-action="Edit" asp-route-id="" asp-route-word="@word" title="新增「@word」">@word</a>
+    }
+</div>

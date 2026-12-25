@@ -1,56 +1,41 @@
-@model ChineseArtwork.Models.Member
+@model Member
 @{
-    ViewData["Title"] = "編輯會員";
+    var isNew = Model.MemId == 0;
+    ViewData["Title"] = isNew ? "新增會員" : Model.MemName;
+    ViewData["Back"] = "會員";
 }
-
-<h4>編輯會員</h4>
-<a asp-action="List" class="btn btn-outline-secondary mb-3">← 返回列表</a>
-
-<form method="post" asp-action="Edit" asp-route-id="@Model.MemId">
-    @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label">帳號</label>
-        <input type="text" value="@Model.MemAccount" class="form-control" disabled />
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        @if (isNew)
+        {
+            <field for="MemAccount" label="帳號" />
+        }
+        else
+        {
+            <div class="field"><label for="account">帳號</label><input id="account" value="@Model.MemAccount" disabled /></div>
+        }
+        <div class="field">
+            <label for="password">密碼</label>
+            <input type="password" id="password" name="password" maxlength="20" autocomplete="new-password" required="@isNew" />
+            @if (!isNew)
+            {
+                <p class="hint">留空表示不修改</p>
+            }
+            <p class="error">@Html.ValidationMessage("password")</p>
+        </div>
     </div>
-    <div class="mb-3">
-        <label class="form-label">姓名 <span class="text-danger">*</span></label>
-        <input type="text" name="MemName" value="@Model.MemName" class="form-control" required maxlength="45" />
+    <div class="field-row">
+        <field for="MemName" label="姓名" />
+        <field for="MemGender" label="性別" items="Options.Gender" empty="不指定" />
     </div>
-    <div class="mb-3">
-        <label class="form-label">密碼 <small class="text-muted">（留空則不修改）</small></label>
-        <input type="password" name="MemPassword" class="form-control" maxlength="20" />
+    <div class="field-row">
+        <field for="MemEmail" label="Email" type="email" />
+        <field for="MemPhone" label="電話" />
     </div>
-    <div class="mb-3">
-        <label class="form-label">Email <span class="text-danger">*</span></label>
-        <input type="email" name="MemEmail" value="@Model.MemEmail" class="form-control" required maxlength="50" />
+    <div class="field-row">
+        <field for="MemBirthday" label="生日" type="date" />
+        <field for="MemStatus" label="狀態" items="Options.Enabled" />
     </div>
-    <div class="mb-3">
-        <label class="form-label">電話</label>
-        <input type="text" name="MemPhone" value="@Model.MemPhone" class="form-control" maxlength="20" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">性別</label>
-        <select name="MemGender" class="form-select">
-            <option value="" selected="@(string.IsNullOrEmpty(Model.MemGender) ? "selected" : null)">不指定</option>
-            <option value="M" selected="@(Model.MemGender == "M" ? "selected" : null)">男</option>
-            <option value="F" selected="@(Model.MemGender == "F" ? "selected" : null)">女</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">地址</label>
-        <input type="text" name="MemAddress" value="@Model.MemAddress" class="form-control" maxlength="100" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">生日</label>
-        <input type="date" name="MemBirthday" value="@(Model.MemBirthday?.ToString("yyyy-MM-dd"))" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">狀態</label>
-        <select name="MemStatus" class="form-select">
-            <option value="1" selected="@(Model.MemStatus == 1 ? "selected" : null)">啟用</option>
-            <option value="0" selected="@(Model.MemStatus == 0 ? "selected" : null)">停用</option>
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary">儲存</button>
-    <a asp-action="List" class="btn btn-outline-secondary ms-2">取消</a>
+    <field for="MemAddress" label="地址" />
+    <partial name="_FormActions" model="null" />
 </form>

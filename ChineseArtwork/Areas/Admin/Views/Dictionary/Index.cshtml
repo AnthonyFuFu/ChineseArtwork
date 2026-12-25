@@ -1,69 +1,90 @@
-@model IEnumerable<ChineseArtwork.Models.Dictionary>
+@model DictionaryListViewModel
 @{
-    ViewData["Title"] = "Dictionary";
+    ViewData["Title"] = "文字管理";
+    ViewData["Lead"] = "每一列是一個字，直接看到各書體收錄了哪些字形；空格就是還缺的。";
+    var recorded = Model.Styles.Where(s => s.CatId != 0 && Model.Rows.Items.Any(r => r.Glyphs.Any(g => g.StyleId == s.StyleId)) || s.StyleId == Model.Filter.MissingStyleId).ToList();
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增文字</a>
+}
+<form class="filters card" method="get">
+    <div class="field grow">
+        <label for="Q">查字</label>
+        <input type="search" id="Q" name="Q" value="@Model.Filter.Q" placeholder="可以輸入一個字，或貼上一整句" />
+    </div>
+    <div class="field">
+        <label for="RadicalId">部首</label>
+        <select id="RadicalId" name="RadicalId" asp-for="Filter.RadicalId" asp-items="ViewBag.Radicals" data-submit><option value="">全部</option></select>
+    </div>
+    <div class="field narrow">
+        <label for="Strokes">總筆畫</label>
+        <input type="number" id="Strokes" name="Strokes" min="1" max="60" value="@Model.Filter.Strokes" />
+    </div>
+    <div class="field">
+        <label for="MissingStyleId">缺少書體</label>
+        <select id="MissingStyleId" name="MissingStyleId" asp-for="Filter.MissingStyleId" asp-items="@(new SelectList(Model.Styles, "StyleId", "StyleName"))" data-submit><option value="">不限</option></select>
+    </div>
+    <label class="check"><input type="checkbox" name="NoDescription" value="true" checked="@Model.Filter.NoDescription" data-submit /> 沒有說文解字</label>
+    <div class="filter-actions">
+        <button type="submit" class="button">查詢</button>
+        <a class="button button-quiet" asp-action="Index">清除</a>
+    </div>
+</form>
+
+@if (Model.Unrecorded.Count > 0)
+{
+    <div class="card missing">
+        <p>這 @Model.Unrecorded.Count 個字還沒有收錄，點一下就能新增：</p>
+        <partial name="_AddWords" model="Model.Unrecorded" />
+    </div>
 }
 
-@section Styles {
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+@if (Model.Rows.Total == 0)
+{
+    <p class="card empty">沒有符合條件的字。</p>
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">字典管理</h4>
-    <a asp-action="Create" class="dict-btn-add">+ 新增漢字</a>
-</div>
-
-<div class="table-responsive">
-    <table id="dictTable" class="table dict-table w-100">
-        <thead>
-            <tr>
-                <th>漢字</th>
-                <th>部首</th>
-                <th>部首筆畫</th>
-                <th>筆畫數</th>
-                <th>總筆畫</th>
-                <th>描述</th>
-                <th>操作</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+else
+{
+    <div class="card table-wrap">
+        <table class="glyph-table">
+            <thead>
                 <tr>
-                    <td class="dict-word">@item.DictWord</td>
-                    <td>@item.Radical.RadicalWord</td>
-                    <td>@(item.Radical.RadicalStrokes?.ToString() ?? "-")</td>
-                    <td>@item.DictStrokes</td>
-                    <td>@item.DictTatolStrokes</td>
-                    <td class="dict-desc">@(item.DictDescription ?? "-")</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.DictId" class="dict-btn-edit">編輯</a>
-                    </td>
+                    <th>字</th><th>部首</th><th class="number">筆畫</th>
+                    @foreach (var style in recorded)
+                    {
+                        <th class="glyph-cell">@style.StyleName</th>
+                    }
+                    <th>說文</th><th><span class="sr-only">操作</span></th>
                 </tr>
-            }
-        </tbody>
-    </table>
-</div>
-
-@section Scripts {
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script>
-        $(document).ready(function () {
-            $('#dictTable').DataTable({
-                pageLength: 20,
-                lengthMenu: [[20, 50, 100], [20, 50, 100]],
-                language: {
-                    lengthMenu: '顯示 _MENU_ 筆',
-                    zeroRecords: '查無資料',
-                    info: '顯示第 _START_ 至 _END_ 筆，共 _TOTAL_ 筆',
-                    infoEmpty: '共 0 筆',
-                    infoFiltered: '（共 _MAX_ 筆中篩選）',
-                    search: '搜尋：',
-                    paginate: { next: '›', previous: '‹' }
-                },
-                columnDefs: [{ orderable: false, targets: 6 }],
-                order: [],
-                autoWidth: false
-            });
-        });
-    </script>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows.Items)
+                {
+                    <tr>
+                        <th scope="row"><a class="word" asp-action="Edit" asp-route-id="@row.Id">@row.Word</a></th>
+                        <td>@row.Radical.Split(',')[0]</td>
+                        <td class="number">@row.Strokes</td>
+                        @foreach (var style in recorded)
+                        {
+                            var glyphs = row.Glyphs.Where(g => g.StyleId == style.StyleId).ToList();
+                            <td class="glyph-cell">
+                                @if (glyphs.Count > 0)
+                                {
+                                    <img src="@glyphs[0].Picture" alt="@row.Word 的@(style.StyleName)" loading="lazy" />
+                                    <small>@glyphs.Count</small>
+                                }
+                                else
+                                {
+                                    <span class="gap" title="還沒有@(style.StyleName)">—</span>
+                                }
+                            </td>
+                        }
+                        <td>@(row.HasDescription ? "有" : "—")</td>
+                        <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@row.Id" aria-label="編輯 @row.Word">編輯</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="Model.Rows" />
 }

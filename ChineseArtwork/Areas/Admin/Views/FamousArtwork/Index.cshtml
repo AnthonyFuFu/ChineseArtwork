@@ -1,0 +1,43 @@
+@model Paged<FamousArtwork>
+@{
+    ViewData["Title"] = "名作";
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增名作</a>
+}
+<form class="filters card" method="get">
+    <partial name="_Search" model='"作品或作者"' />
+    <partial name="_Filter" model='("catId", "分類", (IEnumerable<SelectListItem>)ViewBag.Categories)' />
+    <partial name="_Filter" model='("status", "狀態", (IEnumerable<SelectListItem>)Options.Published)' />
+    <div class="filter-actions"><button type="submit" class="button">查詢</button><a class="button button-quiet" asp-action="Index">清除</a></div>
+</form>
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>圖片</th><th>作品</th><th>作者</th><th>分類</th><th>年代</th><th>典藏</th><th>狀態</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @if (item.FamousArtworkPics.FirstOrDefault()?.FmsAwPicture is { } picture)
+                        {
+                            <img class="thumbnail" src="@picture" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="thumbnail empty-thumbnail">無圖</span>
+                        }
+                    </td>
+                    <th scope="row"><a class="title" asp-action="Edit" asp-route-id="@item.FmsAwId">@item.FmsAwTitle</a></th>
+                    <td>@(item.FmsAwCreator ?? item.FmsArt?.FmsArtName ?? "佚名")</td>
+                    <td>@item.Cat.CatName</td>
+                    <td>@(item.FmsAwEra ?? "—")</td>
+                    <td>@(item.FmsAwCollection ?? "—")</td>
+                    <td><span class="status" data-on="@item.FmsAwStatus">@Options.Published.Label(item.FmsAwStatus)</span></td>
+                    <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@item.FmsAwId" aria-label="編輯 @item.FmsAwTitle">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="Model" />

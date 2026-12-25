@@ -1,3 +1,162 @@
-﻿@{
-    ViewData["Title"] = "Dashboard";
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "總覽";
+    static string Percent(int part, int whole) => whole == 0 ? "0%" : part == whole ? "100%" : Math.Min(99.9, 100.0 * part / whole).ToString("0.#") + "%";
+    static string Width(double part, double whole) => FormattableString.Invariant($"--value: {(whole == 0 ? 0 : 100 * part / whole):0.##}%");
+    var topTotal = Model.Contributors.FirstOrDefault()?.Total ?? 0;
+    var topDynasty = Model.Dynasties.Max(d => d.Poems);
+    var topCategory = Model.Categories.FirstOrDefault()?.Poems ?? 0;
+    var covered = Model.PoemCharacters - Model.MissingCharacters.Count;
 }
+<dl class="figures">
+    <div><dt>收錄文字</dt><dd>@Model.Characters.ToString("N0")</dd></div>
+    <div><dt>字形圖片</dt><dd>@Model.Glyphs.ToString("N0")</dd></div>
+    <div><dt>詩詞</dt><dd>@Model.Poems.ToString("N0")</dd></div>
+    <div><dt>詩詞作者</dt><dd>@Model.Authors.ToString("N0")</dd></div>
+</dl>
+
+<section class="card" aria-labelledby="contributors">
+    <header class="card-head">
+        <div>
+            <h2 id="contributors">貢獻排行</h2>
+            <p>依「建立人」計算新增的筆數，修改不列入。</p>
+        </div>
+        <nav class="segments" aria-label="統計期間">
+            @foreach (var (days, label) in new (int?, string)[] { (null, "全部"), (30, "近 30 天"), (7, "近 7 天") })
+            {
+                <a asp-action="Index" asp-route-days="@days" aria-current="@(days == Model.Days ? "true" : null)">@label</a>
+            }
+        </nav>
+    </header>
+    @if (Model.Contributors.Count == 0)
+    {
+        <p class="empty">這段期間沒有人新增資料。</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="ranking">
+                <thead><tr><th>名次</th><th>姓名</th><th class="chart-column">合計</th><th class="number">字形</th><th class="number">詩詞</th><th class="number">名作</th><th class="number">消息</th></tr></thead>
+                <tbody>
+                    @foreach (var (person, index) in Model.Contributors.Select((c, i) => (c, i)))
+                    {
+                        <tr class="@(index == 0 ? "first" : null)">
+                            <td class="rank">@(index + 1)</td>
+                            <th scope="row">@person.Name</th>
+                            <td><span class="bar-row"><span class="bar" style="@Width(person.Total, topTotal)"></span><b>@person.Total.ToString("N0")</b></span></td>
+                            <td class="number">@person.Glyphs.ToString("N0")</td>
+                            <td class="number">@person.Poems.ToString("N0")</td>
+                            <td class="number">@person.Artworks.ToString("N0")</td>
+                            <td class="number">@person.News.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (Model.Imported > 0)
+    {
+        <p class="footnote">另有 @Model.Imported.ToString("N0") 筆由系統匯入，沒有對應的人，不列入排名。</p>
+    }
+</section>
+
+<section class="card" aria-labelledby="styles">
+    <header class="card-head">
+        <div>
+            <h2 id="styles">書體收錄狀況</h2>
+            <p>@Model.Characters.ToString("N0") 個字裡，有多少字已經有這種書體的字形。</p>
+        </div>
+    </header>
+    <ul class="coverage">
+        @foreach (var style in Model.Styles)
+        {
+            var missing = Model.Characters - style.Characters;
+            <li title="@style.Name：@style.Characters.ToString("N0") 字，@style.Glyphs.ToString("N0") 張圖片">
+                <b>@style.Name</b>
+                <span class="track"><span class="bar" style="@Width(style.Characters, Model.Characters)"></span></span>
+                <span class="percent">@Percent(style.Characters, Model.Characters)</span>
+                <span class="detail">@style.Characters.ToString("N0") 字・@style.Glyphs.ToString("N0") 張</span>
+                @if (missing > 0)
+                {
+                    <a asp-controller="Dictionary" asp-action="Index" asp-route-MissingStyleId="@style.Id">缺 @missing.ToString("N0") 字</a>
+                }
+                else
+                {
+                    <span class="done">已收齊</span>
+                }
+            </li>
+        }
+    </ul>
+    @if (Model.WithoutDescription > 0)
+    {
+        <p class="footnote">還有 <a asp-controller="Dictionary" asp-action="Index" asp-route-NoDescription="true">@Model.WithoutDescription.ToString("N0") 個字</a>沒有說文解字。</p>
+    }
+</section>
+
+<div class="columns">
+    <section class="card" aria-labelledby="dynasties">
+        <header class="card-head"><div><h2 id="dynasties">各朝代詩詞</h2><p>收錄的首數，點朝代可看清單。</p></div></header>
+        <ol class="chart-columns" style="--count: @Model.Dynasties.Count">
+            @foreach (var dynasty in Model.Dynasties)
+            {
+                <li>
+                    <a asp-controller="Poetry" asp-action="Index" asp-route-dynastyId="@dynasty.Id" title="@dynasty.Name：@dynasty.Poems 首，@dynasty.Authors 位作者">
+                        <span class="plot"><b>@dynasty.Poems</b><span class="column" style="@Width(dynasty.Poems, topDynasty)"></span></span>
+                        <span class="name">@dynasty.Name</span>
+                    </a>
+                </li>
+            }
+        </ol>
+    </section>
+
+    <section class="card" aria-labelledby="categories">
+        <header class="card-head"><div><h2 id="categories">常見主題</h2><p>首數最多的 @Model.Categories.Count 個分類。</p></div></header>
+        <ul class="coverage compact">
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a asp-controller="Poetry" asp-action="Index" asp-route-category="@category.Name">@category.Name</a>
+                    <span class="track"><span class="bar" style="@Width(category.Poems, topCategory)"></span></span>
+                    <span class="percent">@category.Poems</span>
+                </li>
+            }
+        </ul>
+    </section>
+</div>
+
+<section class="card" aria-labelledby="completeness">
+    <header class="card-head"><div><h2 id="completeness">詩詞完整度</h2><p>前台能把整首詩帶到字典，用字收錄越齊，能集的字越完整。</p></div></header>
+    <ul class="coverage">
+        <li>
+            <b>用字已收錄</b>
+            <span class="track"><span class="bar" style="@Width(covered, Model.PoemCharacters)"></span></span>
+            <span class="percent">@Percent(covered, Model.PoemCharacters)</span>
+            <span class="detail">@covered.ToString("N0") / @Model.PoemCharacters.ToString("N0") 字</span>
+            <span class="done">@(Model.MissingCharacters.Count == 0 ? "已收齊" : "")</span>
+        </li>
+        @foreach (var (label, missing, key) in new[] { ("有譯文", Model.WithoutTranslation, "translation"), ("有賞析", Model.WithoutAnalysis, "analysis") })
+        {
+            <li>
+                <b>@label</b>
+                <span class="track"><span class="bar" style="@Width(Model.Poems - missing, Model.Poems)"></span></span>
+                <span class="percent">@Percent(Model.Poems - missing, Model.Poems)</span>
+                <span class="detail">@(Model.Poems - missing) / @Model.Poems 首</span>
+                @if (missing > 0)
+                {
+                    <a asp-controller="Poetry" asp-action="Index" asp-route-missing="@key">缺 @missing 首</a>
+                }
+                else
+                {
+                    <span class="done">已收齊</span>
+                }
+            </li>
+        }
+    </ul>
+    @if (Model.MissingCharacters.Count > 0)
+    {
+        <div class="missing">
+            <p>詩詞用到、字典還沒有的字，常用的在前，點一下就能新增：</p>
+            <partial name="_AddWords" model="Model.MissingCharacters.Take(48)" />
+        </div>
+    }
+</section>

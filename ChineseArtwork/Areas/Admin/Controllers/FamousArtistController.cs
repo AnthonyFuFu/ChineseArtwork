@@ -1,90 +1,63 @@
 using ChineseArtwork.Models;
-using Microsoft.AspNetCore.Authorization;
+using ChineseArtwork.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Area("Admin")]
-    [Authorize]
-    public class FamousArtistController : Controller
+    public class FamousArtistController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
-        private readonly ChineseArtworkContext _context;
-
-        public FamousArtistController(ChineseArtworkContext context)
+        [HttpGet]
+        public async Task<IActionResult> Index(string? q, string? period, int page = 1)
         {
-            _context = context;
+            var query = Db.FamousArtists.AsNoTracking().Include(a => a.FamousArtworks).AsQueryable();
+            if (!string.IsNullOrWhiteSpace(q))
+                query = query.Where(a => a.FmsArtName.Contains(q) || a.FmsArtCourtesyName!.Contains(q) || a.FmsArtPseudonymName!.Contains(q));
+            if (!string.IsNullOrEmpty(period)) query = query.Where(a => a.FmsArtPeriod == period);
+            return View(await PageAsync(query.OrderBy(a => a.FmsArtId), page));
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? name, string? gender)
+        public async Task<IActionResult> Edit(int? id)
         {
-            ViewData["UserName"] = User?.Identity?.Name ?? "User";
-            ViewBag.SearchName = name;
-            ViewBag.SearchGender = gender;
-
-            var query = _context.FamousArtists.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(name))
-                query = query.Where(a => a.FmsArtName.Contains(name)
-                    || (a.FmsArtCourtesyName != null && a.FmsArtCourtesyName.Contains(name))
-                    || (a.FmsArtPseudonymName != null && a.FmsArtPseudonymName.Contains(name)));
-            if (!string.IsNullOrWhiteSpace(gender))
-                query = query.Where(a => a.FmsArtGender == gender);
-
-            var artists = await query.OrderBy(a => a.FmsArtId).ToListAsync();
-            return View(artists);
+            var entity = id == null ? new FamousArtist() : await FindAsync(id.Value);
+            return entity == null ? NotFound() : View(entity);
         }
 
-        [HttpGet]
-        public IActionResult Create()
+        [HttpPost, ActionName("Edit")]
+        public async Task<IActionResult> Save(int? id)
         {
-            return View();
+            var entity = id == null ? new FamousArtist() : await FindAsync(id.Value);
+            if (entity == null) return NotFound();
+            await BindAsync(entity, "FmsArtName", "FmsArtGender", "FmsArtGivenName", "FmsArtCourtesyName", "FmsArtPseudonymName",
+                "FmsArtPeriod", "FmsArtEra", "FmsArtField", "FmsArtWorks", "FmsArtDescription");
+            entity.FmsArtPicture = await StoreImageAsync(images, "famousArtist", entity.FmsArtPicture);
+            if (!ModelState.IsValid) return View("Edit", entity);
+
+            entity.FmsArtImage = Path.GetFileName(entity.FmsArtPicture);
+            if (id == null) Db.Add(entity);
+            await Db.SaveChangesAsync();
+            Notify($"已儲存「{entity.FmsArtName}」");
+            return RedirectToAction("Edit", new { id = entity.FmsArtId });
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(FamousArtist model)
+        public async Task<IActionResult> Delete(int id)
         {
-            ModelState.Remove("FamousArtworks");
-            if (ModelState.IsValid)
+            var entity = await FindAsync(id);
+            if (entity == null) return NotFound();
+            if (entity.FamousArtworks.Count > 0)
             {
-                _context.FamousArtists.Add(model);
-                await _context.SaveChangesAsync();
-                return RedirectToAction("Index");
+                Warn($"「{entity.FmsArtName}」還有 {entity.FamousArtworks.Count} 件名作，請先刪除或改成其他作者");
+                return RedirectToAction("Edit", new { id });
             }
-            return View(model);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var entity = await _context.FamousArtists.FindAsync(id);
-            if (entity == null) return NotFound();
-            return View(entity);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, FamousArtist model)
-        {
-            var entity = await _context.FamousArtists.FindAsync(id);
-            if (entity == null) return NotFound();
-
-            entity.FmsArtName = model.FmsArtName;
-            entity.FmsArtGender = model.FmsArtGender;
-            entity.FmsArtGivenName = model.FmsArtGivenName;
-            entity.FmsArtCourtesyName = model.FmsArtCourtesyName;
-            entity.FmsArtPseudonymName = model.FmsArtPseudonymName;
-            entity.FmsArtDescription = model.FmsArtDescription;
-            entity.FmsArtPeriod = model.FmsArtPeriod;
-            entity.FmsArtEra = model.FmsArtEra;
-            entity.FmsArtField = model.FmsArtField;
-            entity.FmsArtWorks = model.FmsArtWorks;
-            entity.FmsArtPicture = model.FmsArtPicture;
-
-            await _context.SaveChangesAsync();
+            Db.Remove(entity);
+            await Db.SaveChangesAsync();
+            Notify($"已刪除「{entity.FmsArtName}」");
             return RedirectToAction("Index");
         }
+
+        private Task<FamousArtist?> FindAsync(int id) =>
+            Db.FamousArtists.Include(a => a.FamousArtworks).FirstOrDefaultAsync(a => a.FmsArtId == id);
     }
 }

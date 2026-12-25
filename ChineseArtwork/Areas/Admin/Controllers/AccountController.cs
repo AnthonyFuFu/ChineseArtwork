@@ -1,4 +1,4 @@
-﻿using ChineseArtwork.Areas.Admin.ViewModels;
+using ChineseArtwork.Areas.Admin.ViewModels;
 using ChineseArtwork.Models;
 using ChineseArtwork.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication;
@@ -22,7 +22,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login(string returnUrl = null)
+        public IActionResult Login(string? returnUrl = null)
         {
             // 如果用戶已登入，重定向到後台首頁
             if (User?.Identity != null && User.Identity.IsAuthenticated)
@@ -35,7 +35,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model, string returnUrl = null)
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
 
@@ -101,7 +101,8 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

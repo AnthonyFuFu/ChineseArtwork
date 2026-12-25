@@ -1,0 +1,20 @@
+@model Banner
+@{
+    var isNew = Model.BanId == 0;
+    ViewData["Title"] = isNew ? "新增輪播" : Model.BanTitle ?? "編輯輪播";
+    ViewData["Back"] = "首頁輪播";
+}
+<form method="post" class="editor wide-left" enctype="multipart/form-data">
+    <div class="card">
+        <field for="NewsId" label="連到哪一則消息" items="ViewBag.News" empty="請選擇" />
+        <field for="BanTitle" label="標題" hint="留空時使用消息的標題" />
+        <field for="BanSubtitle" label="副標題" />
+        <field for="BanDescription" label="說明" type="textarea" rows="3" />
+        <div class="field-row">
+            <field for="BanButtonText" label="按鈕文字" placeholder="了解更多" />
+            <field for="BanAlignment" label="文字位置" items="Options.Alignment" />
+        </div>
+        <partial name="_FormActions" model='@(isNew ? null : "這張輪播會從首頁移除，對應的消息不受影響。")' />
+    </div>
+    <aside class="card"><partial name="_ImageField" model="Model.BanPicture" /></aside>
+</form>

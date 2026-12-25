@@ -9,7 +9,15 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    {
+        // 表單欄位格式不對時的說明
+        var messages = options.ModelBindingMessageProvider;
+        messages.SetValueMustNotBeNullAccessor(_ => "必填");
+        messages.SetValueMustBeANumberAccessor(_ => "請輸入數字");
+        messages.SetAttemptedValueIsInvalidAccessor((_, _) => "格式不正確");
+    })
+    .AddViewOptions(options => options.HtmlHelperOptions.ClientValidationEnabled = false); // 後台用瀏覽器內建的檢查
 
 builder.Services.AddDbContext<ChineseArtworkContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ChineseArtwork")));
@@ -69,8 +77,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddRazorPages();
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -80,8 +86,6 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-app.MapRazorPages();
-
 app.UseHttpsRedirection();
 app.UseStaticFiles(new StaticFileOptions
 {

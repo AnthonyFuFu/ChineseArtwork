@@ -1,0 +1,57 @@
+@model FamousArtwork
+@{
+    var isNew = Model.FmsAwId == 0;
+    ViewData["Title"] = isNew ? "新增名作" : $"〈{Model.FmsAwTitle}〉";
+    ViewData["Back"] = "名作";
+}
+<div class="editor wide-left @(isNew ? "single" : null)">
+    <form method="post" class="card">
+        <field for="FmsAwTitle" label="作品名稱" />
+        <div class="field-row">
+            <field for="FmsArtId" label="名家" items="ViewBag.Artists" empty="不在名家清單" />
+            <field for="FmsAwCreator" label="作者或窯口" hint="有選名家時可以留空" />
+        </div>
+        <div class="field-row">
+            <field for="CatId" label="分類" items="ViewBag.Categories" empty="請選擇" />
+            <field for="StyleId" label="風格" items="ViewBag.Styles" empty="請選擇" />
+            <field for="FmsAwStatus" label="狀態" items="Options.Published" />
+        </div>
+        <div class="field-row">
+            <field for="FmsAwEra" label="年代" />
+            <field for="FmsAwMedium" label="材質" />
+        </div>
+        <div class="field-row">
+            <field for="FmsAwDimension" label="尺寸" />
+            <field for="FmsAwCollection" label="典藏單位" />
+        </div>
+        <partial name="_FormActions" model="@(isNew ? null : $"〈{Model.FmsAwTitle}〉和它的圖片會從網站與 App 移除；只想暫時隱藏可以改成下架。")" />
+    </form>
+    @if (!isNew)
+    {
+        <aside>
+            <form method="post" class="card" asp-action="AddPictures" asp-route-id="@Model.FmsAwId" enctype="multipart/form-data">
+                <h2>上傳圖片</h2>
+                <div class="field">
+                    <label for="files">圖片</label>
+                    <input type="file" id="files" name="files" accept=".png,.jpg,.jpeg,.gif,.webp" multiple required />
+                    <p class="hint">第一張會顯示在網站與 App，每張 5 MB 以內</p>
+                </div>
+                <button type="submit" class="button">上傳</button>
+            </form>
+            <section class="card">
+                <h2>@Model.FamousArtworkPics.Count 張圖片</h2>
+                <ul class="pictures">
+                    @foreach (var picture in Model.FamousArtworkPics)
+                    {
+                        <li>
+                            <img src="@picture.FmsAwPicture" alt="" loading="lazy" />
+                            <form method="post" asp-action="DeletePicture" asp-route-id="@picture.FmsAwPicId">
+                                <button type="submit" class="remove" data-confirm="這張圖片會從作品移除。" aria-label="刪除這張圖片">×</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </aside>
+    }
+</div>

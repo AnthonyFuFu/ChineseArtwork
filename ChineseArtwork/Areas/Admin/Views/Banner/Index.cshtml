@@ -1,0 +1,25 @@
+@model List<Banner>
+@{
+    ViewData["Title"] = "首頁輪播";
+    ViewData["Lead"] = "對應的消息上架時，輪播才會出現在網站與 App 首頁。";
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增輪播</a>
+}
+<ul class="banners">
+    @foreach (var item in Model)
+    {
+        <li class="card">
+            <a asp-action="Edit" asp-route-id="@item.BanId">
+                <span class="banner-image">
+                    @if (!string.IsNullOrEmpty(item.BanPicture))
+                    {
+                        <img src="@item.BanPicture" alt="" loading="lazy" />
+                    }
+                </span>
+                <b>@(item.BanTitle ?? item.News.NewsName)</b>
+                <small>連到：@item.News.NewsName</small>
+            </a>
+        </li>
+    }
+</ul>

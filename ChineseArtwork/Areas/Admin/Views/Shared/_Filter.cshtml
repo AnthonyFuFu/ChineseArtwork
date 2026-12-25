@@ -1,0 +1,14 @@
+@model (string Name, string Label, IEnumerable<SelectListItem> Items)
+@{
+    var value = Context.Request.Query[Model.Name].ToString();
+}
+<div class="field">
+    <label for="@Model.Name">@Model.Label</label>
+    <select id="@Model.Name" name="@Model.Name" data-submit>
+        <option value="">全部</option>
+        @foreach (var item in Model.Items)
+        {
+            <option value="@(item.Value ?? item.Text)" selected="@((item.Value ?? item.Text) == value)">@item.Text</option>
+        }
+    </select>
+</div>

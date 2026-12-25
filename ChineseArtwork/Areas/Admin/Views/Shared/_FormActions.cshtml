@@ -1,0 +1,12 @@
+@model string
+@{
+    // 儲存與取消；Model 為刪除時的說明，null 表示不能刪除
+}
+<div class="form-actions">
+    <button type="submit" class="button button-primary">儲存</button>
+    <a class="button button-quiet" asp-action="Index" asp-route-id="">取消</a>
+    @if (Model != null)
+    {
+        <button type="submit" class="button button-danger push" asp-action="Delete" asp-route-id="@ViewContext.RouteData.Values["id"]" formnovalidate data-confirm="@Model">刪除</button>
+    }
+</div>

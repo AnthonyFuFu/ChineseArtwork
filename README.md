@@ -5,10 +5,9 @@
 **書法字典・歷代名家・古典詩詞，以 ASP.NET Core MVC 打造的書畫藝術內容管理系統**
 
 [![.NET](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC_|_Razor_Pages-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core)
 [![EF Core](https://img.shields.io/badge/EF_Core-8-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/ef/core/)
 [![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-4-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![Python](https://img.shields.io/badge/Python-資料爬取-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
 🔗 前台 Angular 版本：[chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork)
@@ -38,13 +37,15 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 | | 模組 | 說明 |
 |:---:|---|---|
 | 🔐 | **登入 / 登出** | Cookie 驗證、「記住我」（30 天）、依權限表（`Authority` → `Function`）發放角色 Claims；密碼使用 **PBKDF2 + 隨機 Salt** 雜湊 |
-| 📖 | **字典管理** | 依**字詞、部首、筆畫**組合搜尋，依總筆畫排序；新增 / 編輯字的部首、筆畫與說文解字 |
-| 🎨 | **名家管理** | 歷代書畫名家的本名、字、號、生平與畫像，可依姓名、性別篩選 |
-| 📜 | **詩詞管理** | 依標題、作者、朝代、分類搜尋；管理內容、字數、賞析與關鍵字 |
-| 👥 | **社團管理** | 書畫社團的名稱、負責人與狀態 |
-| 🧑‍🎨 | **會員管理** | 會員列表、詳細資料、新增與編輯，可依姓名、Email、狀態篩選 |
-| 📰 | **最新消息** | 依關鍵字與狀態搜尋，新增與編輯消息 |
-| 🧭 | **後台版面** | 以 **View Component** 實作側邊選單與麵包屑，所有頁面以 `[Authorize]` 保護 |
+| 📊 | **總覽** | 貢獻排行（全部 / 近 30 天 / 近 7 天）、各書體收錄比例、各朝代與主題的詩詞數、詩詞完整度，以及詩詞用到但字典還沒有的字 |
+| 📖 | **文字管理** | 一列一個字，直接看到各書體的字形與缺漏；可查整句、部首、筆畫、缺少的書體；編輯頁可一次上傳多張字形 |
+| 📜 | **詩詞 / 詩詞作者** | 依標題、作者、詩句、朝代、分類與待補項目搜尋；自動計算字數，並檢查用字是否已收錄 |
+| 🎨 | **名家 / 名作** | 歷代書畫名家與作品，作品可上傳多張圖片 |
+| 📰 | **最新消息 / 首頁輪播** | 前台首頁與消息頁的內容，可上架、下架 |
+| 👥 | **社團 / 會員** | 名稱、聯絡方式與狀態 |
+| 🧑‍🎨 | **我的帳號** | 個人資料、自己的貢獻數與變更密碼 |
+
+所有頁面都要登入才能使用。還有關聯資料的項目（例如仍有詩詞的作者）不能刪除；刪除圖片只移除資料，圖檔會留在伺服器上。
 
 ### 🔌 Web API（`Controllers`）
 
@@ -64,13 +65,13 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 
 | 分類 | 技術 |
 |------|------|
-| 框架 | ASP.NET Core 8（MVC + Razor Pages + Areas） |
+| 框架 | ASP.NET Core 8（MVC + Areas） |
 | 資料存取 | Entity Framework Core 8（**DB First**，`Scaffold-DbContext` 產生模型） |
 | 資料庫 | SQL Server |
 | 驗證 | Cookie Authentication、Claims、`KeyDerivation.Pbkdf2` |
 | 分層 | Controller → Service → Dao（介面與實作分離，透過 DI 注入） |
 | 圖片處理 | SixLabors.ImageSharp |
-| 後台 UI | Bootstrap 4、Font Awesome、Animate.css |
+| 後台 UI | 自有樣式與原生 JavaScript（`wwwroot/css/admin`、`wwwroot/js/admin`），不使用前端框架 |
 | 資料爬取 | Python（requests、BeautifulSoup、pandas） |
 
 ## 🗃️ 資料模型
@@ -107,16 +108,15 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 ```text
 ChineseArtwork/
 ├── Areas/Admin/
-│   ├── Controllers/        # 後台：Account、Dictionary、FamousArtist、Poetry、Group、Member、News…
-│   ├── Components/         # View Component：SideMenu、Breadcrumb
-│   ├── ViewModels/         # LoginViewModel
+│   ├── Controllers/        # 後台各模組，共用的繫結、分頁與圖片上傳在 AdminController
+│   ├── TagHelpers/         # <field>：依資料庫欄位產生表單欄位
+│   ├── ViewModels/         # 各頁面的資料
 │   └── Views/              # 後台頁面與共用版面
-├── Controllers/            # Web API：Member、Image
-├── Services/               # 介面 + 實作：Member、Password、Image
+├── Controllers/            # Web API
+├── Services/               # 介面 + 實作：Member、Password、Image；Contributions 統計貢獻
 ├── Dao/                    # 介面 + 實作：MemberDao
 ├── Models/                 # EF Core DB First 產生的實體與 DbContext
-├── Pages/Member/           # Razor Pages 範例（CRUD）
-├── Utils/ImageUtils.cs     # 圖片壓縮
+├── Utils/                  # 圖片壓縮、漢字判斷
 ├── wwwroot/                # 靜態資源、後台樣式、上傳圖片
 ├── radical.py / word.py / img.py / display.py   # 字典資料爬取
 ├── ChineseArtworkSQL.sql   # 資料庫建表語法

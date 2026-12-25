@@ -1,229 +1,80 @@
-@model ChineseArtwork.Models.Dictionary
+@model DictionaryEditViewModel
 @{
-    ViewData["Title"] = "編輯漢字";
-    var radicals = ViewBag.Radicals as IEnumerable<ChineseArtwork.Models.Radical> ?? Enumerable.Empty<ChineseArtwork.Models.Radical>();
-    var styles = ViewBag.Styles as IEnumerable<ChineseArtwork.Models.Style> ?? Enumerable.Empty<ChineseArtwork.Models.Style>();
+    var word = Model.Word;
+    var isNew = word.DictId == 0;
+    ViewData["Title"] = isNew ? "新增文字" : $"編輯「{word.DictWord}」";
+    ViewData["Back"] = "文字管理";
+    var styles = new SelectList(Model.Styles, "StyleId", "StyleName");
 }
+@section Actions {
+    @if (Model.Previous != null)
+    {
+        <a class="button button-quiet" asp-action="Edit" asp-route-id="@Model.Previous.DictId" title="同部首的上一個字">← @Model.Previous.DictWord</a>
+    }
+    @if (Model.Next != null)
+    {
+        <a class="button button-quiet" asp-action="Edit" asp-route-id="@Model.Next.DictId" title="同部首的下一個字">@Model.Next.DictWord →</a>
+    }
+}
+<div class="editor @(isNew ? "single" : null)">
+    <form method="post" class="card">
+        <h2>基本資料</h2>
+        <field for="@word.DictWord" label="漢字" hint="一次一個字" />
+        <field for="@word.RadicalId" label="部首" items="ViewBag.Radicals" empty="請選擇" />
+        <div class="field-row">
+            <field for="@word.DictStrokes" label="部首外筆畫" type="number" hint="部首本身填 0" />
+            <field for="@word.DictTatolStrokes" label="總筆畫" type="number" />
+        </div>
+        <field for="@word.DictDescription" label="說文解字" type="textarea" rows="7" />
+        <partial name="_FormActions" model="@(isNew ? null : $"「{word.DictWord}」和它的 {word.DictionaryPics.Count} 張字形會一起從字典移除。")" />
+    </form>
 
-<h4>編輯漢字</h4>
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
+    @if (!isNew)
+    {
+        <div>
+            <form method="post" class="card" asp-action="AddGlyphs" asp-route-id="@word.DictId" enctype="multipart/form-data">
+                <h2>上傳字形</h2>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="styleId">書體</label>
+                        <select id="styleId" name="styleId" asp-items="styles" required></select>
+                    </div>
+                    <div class="field">
+                        <label for="author">書者或出處</label>
+                        <input id="author" name="author" maxlength="100" placeholder="佚名" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="files">圖片</label>
+                    <input type="file" id="files" name="files" accept=".png,.jpg,.jpeg,.gif,.webp" multiple required />
+                    <p class="hint">可一次選多張，每張 5 MB 以內。去背的 PNG 在前台最好看。</p>
+                </div>
+                <button type="submit" class="button button-primary">上傳</button>
+            </form>
 
-<form method="post" asp-action="Edit" asp-route-id="@Model.DictId">
-    @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label">漢字 <span class="text-danger">*</span></label>
-        <input type="text" name="DictWord" value="@Model.DictWord" class="form-control" required maxlength="20" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">部首 <span class="text-danger">*</span></label>
-        <select name="RadicalId" class="form-select" required>
-            <option value="">請選擇部首</option>
-            @foreach (var r in radicals)
-            {
-                <option value="@r.RadicalId" selected="@(r.RadicalId == Model.RadicalId ? "selected" : null)">
-                    @r.RadicalWord (@(r.RadicalStrokes?.ToString() ?? "?")畫)
-                </option>
-            }
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">筆畫數 <span class="text-danger">*</span></label>
-        <input type="number" name="DictStrokes" value="@Model.DictStrokes" class="form-control" required min="1" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">總筆畫 <span class="text-danger">*</span></label>
-        <input type="number" name="DictTatolStrokes" value="@Model.DictTatolStrokes" class="form-control" required min="1" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">描述</label>
-        <textarea name="DictDescription" class="form-control" rows="4" maxlength="500">@Model.DictDescription</textarea>
-    </div>
-    <button type="submit" class="btn btn-primary">儲存</button>
-    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
-</form>
-
-<hr class="my-5" />
-
-<div class="portfolio gutters grid img-container">
-    <div class="grid-sizer col-sm-12 col-md-6 col-lg-3"></div>
-    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port1.png" title="篆書範例 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port1.png" alt="port1">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>篆書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port2.png" title="隸書範例 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port2.png" alt="port2">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>隸書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-10 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port3.png" title="楷書範例 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port3.png" alt="port3">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>楷書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-11 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port4.png" title="草書範例 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port4.png" alt="port4">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>草書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-12 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port5.png" title="行書範例 1">
-            <div class="project_box_one">
-                <img src="~/images/admin/port5.png" alt="port5">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>行書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port6.png" title="篆書範例 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port6.png" alt="port6">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>篆書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port7.png" title="隸書範例 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port7.png" alt="port7">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>隸書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-10 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port8.png" title="楷書範例 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port8.png" alt="port8">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>楷書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-11 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port9.png" title="草書範例 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port9.png" alt="port9">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>草書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-12 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port10.png" title="行書範例 2">
-            <div class="project_box_one">
-                <img src="~/images/admin/port10.png" alt="port10">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>行書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-8 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port11.png" title="篆書範例 3">
-            <div class="project_box_one">
-                <img src="~/images/admin/port11.png" alt="port11">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>篆書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-    <div class="grid-item style-9 col-sm-12 col-md-6 col-lg-3">
-        <a href="~/images/admin/port4.png" title="隸書範例 3">
-            <div class="project_box_one">
-                <img src="~/images/admin/port4.png" alt="port4">
-                <div class="product_info">
-                    <div class="product_info_text">
-                        <div class="product_info_text_inner">
-                            <i class="ion ion-plus"></i>
-                            <h4>隸書</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
+            <section class="card">
+                <h2>已收錄 @word.DictionaryPics.Count 張字形</h2>
+                @foreach (var style in Model.Styles)
+                {
+                    var glyphs = word.DictionaryPics.Where(p => p.StyleId == style.StyleId).ToList();
+                    <h3 class="@(glyphs.Count == 0 ? "is-missing" : null)">@style.StyleName <small>@(glyphs.Count == 0 ? "還沒有" : $"{glyphs.Count} 張")</small></h3>
+                    @if (glyphs.Count > 0)
+                    {
+                        <ul class="glyphs">
+                            @foreach (var glyph in glyphs)
+                            {
+                                <li>
+                                    <img src="@glyph.DictPicture" alt="@word.DictWord 的@(style.StyleName)，@glyph.DictName" loading="lazy" />
+                                    <small>@glyph.DictName</small>
+                                    <form method="post" asp-action="DeleteGlyph" asp-route-id="@glyph.DictPicId">
+                                        <button type="submit" class="remove" data-confirm="這張@(style.StyleName)字形會從字典移除。" aria-label="刪除這張@(style.StyleName)">×</button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </section>
+        </div>
+    }
 </div>

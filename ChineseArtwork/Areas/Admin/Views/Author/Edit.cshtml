@@ -1,0 +1,34 @@
+@model Author
+@{
+    var isNew = Model.AuthorId == 0;
+    ViewData["Title"] = isNew ? "新增作者" : Model.AuthorName;
+    ViewData["Back"] = "詩詞作者";
+}
+<div class="editor wide-left">
+    <form method="post" class="card">
+        <div class="field-row">
+            <field for="AuthorName" label="姓名" />
+            <field for="DynastyId" label="朝代" items="ViewBag.Dynasties" empty="請選擇" />
+        </div>
+        <div class="field-row">
+            <field for="AuthorGivenName" label="名" />
+            <field for="AuthorCourtesyName" label="字" />
+            <field for="AuthorPseudonymName" label="號" />
+        </div>
+        <field for="AuthorDescription" label="介紹" type="textarea" rows="7" />
+        <partial name="_FormActions" model="@(isNew ? null : $"「{Model.AuthorName}」會從作者清單移除。")" />
+    </form>
+    @if (!isNew)
+    {
+        <aside class="card">
+            <h2>收錄 @Model.Poetries.Count 首詩詞</h2>
+            <ul class="links">
+                @foreach (var poem in Model.Poetries)
+                {
+                    <li><a asp-controller="Poetry" asp-action="Edit" asp-route-id="@poem.PoetryId">@poem.PoetryTitle</a></li>
+                }
+            </ul>
+            <a class="button" asp-controller="Poetry" asp-action="Edit" asp-route-id="" asp-route-authorId="@Model.AuthorId">新增這位作者的詩詞</a>
+        </aside>
+    }
+</div>

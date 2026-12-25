@@ -1,0 +1,18 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace ChineseArtwork.Areas.Admin.ViewModels
+{
+    /// <summary>代碼欄位的選項；下拉選單與列表的文字都從這裡取</summary>
+    public static class Options
+    {
+        public static readonly SelectListItem[] Gender = [new("男", "m"), new("女", "f")];
+        public static readonly SelectListItem[] Enabled = [new("啟用", "1"), new("停用", "0")];
+        public static readonly SelectListItem[] Published = [new("上架", "1"), new("下架", "0")];
+        public static readonly SelectListItem[] Period = [new("古代", "ancient"), new("近現代", "modern"), new("當代", "contemporary")];
+        public static readonly SelectListItem[] NewsType = [new("消息", "news"), new("活動", "event"), new("展覽", "exhibition"), new("更新", "update")];
+        public static readonly SelectListItem[] Alignment = [new("靠左", "left"), new("置中", "center"), new("靠右", "right")];
+
+        public static string Label(this SelectListItem[] options, object? value) =>
+            options.FirstOrDefault(o => string.Equals(o.Value, value?.ToString(), StringComparison.OrdinalIgnoreCase))?.Text ?? "—";
+    }
+}

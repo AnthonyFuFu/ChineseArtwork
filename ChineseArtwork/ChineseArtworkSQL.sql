@@ -59,7 +59,7 @@ CREATE TABLE artist (
     ART_PICTURE VARCHAR(300),                              -- 照片路徑
     ART_IMAGE VARCHAR(100),                                -- 照片名稱
     ART_ACCOUNT VARCHAR(20) NOT NULL,                      -- 帳號
-    ART_PASSWORD VARCHAR(20) NOT NULL,                     -- 密碼
+    ART_PASSWORD VARCHAR(100) NOT NULL,                    -- 密碼（雜湊後約 69 字）
     ART_EMAIL VARCHAR(40) NOT NULL,                        -- 信箱
     ART_DESCRIPTION NVARCHAR(500),                         -- 藝術家介紹
     ART_STATUS INT NOT NULL DEFAULT 1,                     -- 狀態(0:停權 1:啟用)

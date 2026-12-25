@@ -1,65 +1,28 @@
-@model ChineseArtwork.Models.FamousArtist
+@model FamousArtist
 @{
-    ViewData["Title"] = "編輯名家";
+    var isNew = Model.FmsArtId == 0;
+    ViewData["Title"] = isNew ? "新增名家" : Model.FmsArtName;
+    ViewData["Back"] = "名家";
 }
-
-<h4>編輯名家</h4>
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
-
-<form method="post" asp-action="Edit" asp-route-id="@Model.FmsArtId">
-    @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label">姓名 <span class="text-danger">*</span></label>
-        <input type="text" name="FmsArtName" value="@Model.FmsArtName" class="form-control" required maxlength="20" />
+<form method="post" class="editor wide-left" enctype="multipart/form-data">
+    <div class="card">
+        <div class="field-row">
+            <field for="FmsArtName" label="姓名" />
+            <field for="FmsArtGender" label="性別" items="Options.Gender" empty="不指定" />
+        </div>
+        <div class="field-row">
+            <field for="FmsArtGivenName" label="名" />
+            <field for="FmsArtCourtesyName" label="字" />
+            <field for="FmsArtPseudonymName" label="號" />
+        </div>
+        <div class="field-row">
+            <field for="FmsArtPeriod" label="時期" items="Options.Period" empty="請選擇" />
+            <field for="FmsArtEra" label="朝代與生卒年" placeholder="唐・709–785" />
+            <field for="FmsArtField" label="領域" placeholder="書法" />
+        </div>
+        <field for="FmsArtWorks" label="代表作" hint="多件作品以「、」分隔" />
+        <field for="FmsArtDescription" label="介紹" type="textarea" rows="6" />
+        <partial name="_FormActions" model="@(isNew ? null : $"「{Model.FmsArtName}」會從網站與 App 移除。")" />
     </div>
-    <div class="mb-3">
-        <label class="form-label">字</label>
-        <input type="text" name="FmsArtCourtesyName" value="@Model.FmsArtCourtesyName" class="form-control" maxlength="10" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">號</label>
-        <input type="text" name="FmsArtPseudonymName" value="@Model.FmsArtPseudonymName" class="form-control" maxlength="10" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">本名</label>
-        <input type="text" name="FmsArtGivenName" value="@Model.FmsArtGivenName" class="form-control" maxlength="10" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">性別</label>
-        <select name="FmsArtGender" class="form-select">
-            <option value="" selected="@(string.IsNullOrEmpty(Model.FmsArtGender) ? "selected" : null)">不指定</option>
-            <option value="M" selected="@(Model.FmsArtGender == "M" ? "selected" : null)">男</option>
-            <option value="F" selected="@(Model.FmsArtGender == "F" ? "selected" : null)">女</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">時期</label>
-        <select name="FmsArtPeriod" class="form-select">
-            <option value="ancient" selected="@(Model.FmsArtPeriod == "ancient" ? "selected" : null)">古代</option>
-            <option value="modern" selected="@(Model.FmsArtPeriod == "modern" ? "selected" : null)">近現代</option>
-            <option value="contemporary" selected="@(Model.FmsArtPeriod == "contemporary" ? "selected" : null)">當代</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">朝代與生卒年</label>
-        <input type="text" name="FmsArtEra" value="@Model.FmsArtEra" class="form-control" maxlength="50" placeholder="唐・709–785" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">領域</label>
-        <input type="text" name="FmsArtField" value="@Model.FmsArtField" class="form-control" maxlength="50" placeholder="書法" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">代表作</label>
-        <input type="text" name="FmsArtWorks" value="@Model.FmsArtWorks" class="form-control" maxlength="200" placeholder="多件作品以「、」分隔" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">照片路徑</label>
-        <input type="text" name="FmsArtPicture" value="@Model.FmsArtPicture" class="form-control" maxlength="300" placeholder="/upload/images/famousArtist/檔名.jpg" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">簡介</label>
-        <textarea name="FmsArtDescription" class="form-control" rows="6" maxlength="500">@Model.FmsArtDescription</textarea>
-    </div>
-    <button type="submit" class="btn btn-primary">儲存</button>
-    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
+    <aside class="card"><partial name="_ImageField" model="Model.FmsArtPicture" /></aside>
 </form>

@@ -112,7 +112,7 @@ public partial class ChineseArtworkContext : DbContext
                 .HasMaxLength(20)
                 .HasColumnName("ART_NAME");
             entity.Property(e => e.ArtPassword)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("ART_PASSWORD");
             entity.Property(e => e.ArtPhone)

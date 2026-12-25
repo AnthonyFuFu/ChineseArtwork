@@ -1,54 +1,52 @@
-@model ChineseArtwork.Models.Poetry
+@model Poetry
 @{
-    ViewData["Title"] = "編輯詩詞";
-    var authors = ViewBag.Authors as IEnumerable<ChineseArtwork.Models.Author> ?? Enumerable.Empty<ChineseArtwork.Models.Author>();
+    var isNew = Model.PoetryId == 0;
+    ViewData["Title"] = isNew ? "新增詩詞" : $"《{Model.PoetryTitle}》";
+    ViewData["Back"] = "詩詞";
+    var missing = (List<string>)ViewBag.MissingCharacters;
 }
-
-<h4>編輯詩詞</h4>
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">← 返回列表</a>
-
-<form method="post" asp-action="Edit" asp-route-id="@Model.PoetryId">
-    @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label">標題 <span class="text-danger">*</span></label>
-        <input type="text" name="PoetryTitle" value="@Model.PoetryTitle" class="form-control" required maxlength="255" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">作者 <span class="text-danger">*</span></label>
-        <select name="AuthorId" class="form-select" required>
-            <option value="">請選擇作者</option>
-            @foreach (var a in authors)
-            {
-                <option value="@a.AuthorId" selected="@(a.AuthorId == Model.AuthorId ? "selected" : null)">
-                    @a.AuthorName（@a.Dynasty.DynastyName）
-                </option>
-            }
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">分類</label>
-        <input type="text" name="PoetryCategory" value="@Model.PoetryCategory" class="form-control" maxlength="100" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">關鍵字</label>
-        <input type="text" name="PoetryKeywords" value="@Model.PoetryKeywords" class="form-control" maxlength="500" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">字數</label>
-        <input type="number" name="PoetryWordCount" value="@Model.PoetryWordCount" class="form-control" min="1" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label">詩詞內容</label>
-        <textarea name="PoetryContent" class="form-control" rows="8">@Model.PoetryContent</textarea>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">譯文</label>
-        <textarea name="PoetryTranslation" class="form-control" rows="6">@Model.PoetryTranslation</textarea>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">賞析</label>
-        <textarea name="PoetryAnalysis" class="form-control" rows="6">@Model.PoetryAnalysis</textarea>
-    </div>
-    <button type="submit" class="btn btn-primary">儲存</button>
-    <a asp-action="Index" class="btn btn-outline-secondary ms-2">取消</a>
-</form>
+<div class="editor wide-left">
+    <form method="post" class="card">
+        <field for="PoetryTitle" label="標題" />
+        <field for="AuthorId" label="作者" items="ViewBag.Authors" empty="請選擇" />
+        <field for="PoetryContent" label="內容" type="textarea" rows="10" hint="一行一句；字數會自動計算，標點不算" />
+        <div class="field-row">
+            <div class="field">
+                <label for="PoetryCategory">分類</label>
+                <input asp-for="PoetryCategory" list="categories" maxlength="100" />
+                <datalist id="categories">
+                    @foreach (var category in (List<string>)ViewBag.Categories)
+                    {
+                        <option value="@category"></option>
+                    }
+                </datalist>
+            </div>
+            <field for="PoetryKeywords" label="關鍵字" placeholder="以逗號分隔" />
+        </div>
+        <field for="PoetryTranslation" label="譯文" type="textarea" rows="6" />
+        <field for="PoetryAnalysis" label="賞析" type="textarea" rows="6" />
+        <partial name="_FormActions" model="@(isNew ? null : $"《{Model.PoetryTitle}》會從網站與 App 移除。")" />
+    </form>
+    <aside>
+        <section class="card">
+            <h2>作者不在清單裡？</h2>
+            <p>先到「詩詞作者」新增，再回來選。</p>
+            <a class="button" asp-controller="Author" asp-action="Edit" asp-route-id="">新增作者</a>
+        </section>
+        @if (!isNew)
+        {
+            <section class="card">
+                <h2>用字檢查</h2>
+                @if (missing.Count == 0)
+                {
+                    <p>這首詩的字，字典都收錄了。</p>
+                }
+                else
+                {
+                    <p>字典還沒有這 @missing.Count 個字，點一下就能新增：</p>
+                    <partial name="_AddWords" model="missing" />
+                }
+            </section>
+        }
+    </aside>
+</div>

@@ -1,0 +1,15 @@
+@model string
+@{
+    // 目前的圖片與更換按鈕；對應 AdminController.StoreImageAsync
+}
+<div class="field image-field">
+    <label for="image">圖片</label>
+    <img class="preview" src="@Model" alt="目前的圖片" hidden="@string.IsNullOrEmpty(Model)" />
+    <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" data-preview />
+    <p class="hint">JPG、PNG、GIF 或 WebP，5 MB 以內</p>
+    @if (!string.IsNullOrEmpty(Model))
+    {
+        <label class="check"><input type="checkbox" name="removeImage" value="true" /> 移除目前的圖片</label>
+    }
+    <p class="error">@Html.ValidationMessage("image")</p>
+</div>

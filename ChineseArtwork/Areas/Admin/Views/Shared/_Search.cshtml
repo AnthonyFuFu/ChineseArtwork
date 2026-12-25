@@ -1,0 +1,8 @@
+@model string
+@{
+    // 列表的關鍵字欄位；Model 為提示文字
+}
+<div class="field grow">
+    <label for="q">關鍵字</label>
+    <input type="search" id="q" name="q" value="@Context.Request.Query["q"]" placeholder="@Model" />
+</div>

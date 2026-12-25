@@ -1,88 +1,59 @@
 using ChineseArtwork.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Area("Admin")]
-    [Authorize]
-    public class GroupController : Controller
+    /// <summary>書畫社團</summary>
+    public class GroupController(ChineseArtworkContext context) : AdminController(context)
     {
-        private readonly ChineseArtworkContext _context;
-
-        public GroupController(ChineseArtworkContext context)
+        [HttpGet]
+        public async Task<IActionResult> Index(string? q, int? status, int page = 1)
         {
-            _context = context;
+            var query = Db.GroupInfos.AsNoTracking().Include(g => g.Associations).AsQueryable();
+            if (!string.IsNullOrWhiteSpace(q)) query = query.Where(g => g.GroupName.Contains(q) || g.GroupOwner!.Contains(q));
+            if (status != null) query = query.Where(g => g.GroupStatus == status);
+            return View(await PageAsync(query.OrderBy(g => g.GroupId), page));
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? name, string? owner, int? status)
+        public async Task<IActionResult> Edit(int? id)
         {
-            ViewData["UserName"] = User?.Identity?.Name ?? "User";
-            ViewBag.SearchName = name;
-            ViewBag.SearchOwner = owner;
-            ViewBag.SearchStatus = status;
-
-            var query = _context.GroupInfos.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(name))
-                query = query.Where(g => g.GroupName.Contains(name));
-            if (!string.IsNullOrWhiteSpace(owner))
-                query = query.Where(g => g.GroupOwner != null && g.GroupOwner.Contains(owner));
-            if (status.HasValue)
-                query = query.Where(g => g.GroupStatus == status.Value);
-
-            var groups = await query.OrderBy(g => g.GroupId).ToListAsync();
-            return View(groups);
+            var entity = id == null ? new GroupInfo { GroupStatus = 1 } : await FindAsync(id.Value);
+            return entity == null ? NotFound() : View(entity);
         }
 
-        [HttpGet]
-        public IActionResult Create()
+        [HttpPost, ActionName("Edit")]
+        public async Task<IActionResult> Save(int? id)
         {
-            return View();
+            var entity = id == null ? new GroupInfo() : await FindAsync(id.Value);
+            if (entity == null) return NotFound();
+            if (!await BindAsync(entity, "GroupName", "GroupOwner", "GroupPhone", "GroupEmail", "GroupAddress",
+                    "GroupEstablishedDate", "GroupStatus", "GroupDescription"))
+                return View("Edit", entity);
+            if (id == null) Db.Add(entity);
+            await Db.SaveChangesAsync();
+            Notify($"已儲存「{entity.GroupName}」");
+            return RedirectToAction("Edit", new { id = entity.GroupId });
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(GroupInfo model)
+        public async Task<IActionResult> Delete(int id)
         {
-            ModelState.Remove("Associations");
-            if (ModelState.IsValid)
+            var entity = await FindAsync(id);
+            if (entity == null) return NotFound();
+            if (entity.Associations.Count > 0)
             {
-                _context.GroupInfos.Add(model);
-                await _context.SaveChangesAsync();
-                return RedirectToAction("Index");
+                Warn($"「{entity.GroupName}」還有 {entity.Associations.Count} 位成員，不能刪除；可以改成停用");
+                return RedirectToAction("Edit", new { id });
             }
-            return View(model);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var entity = await _context.GroupInfos.FindAsync(id);
-            if (entity == null) return NotFound();
-            return View(entity);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, GroupInfo model)
-        {
-            var entity = await _context.GroupInfos.FindAsync(id);
-            if (entity == null) return NotFound();
-
-            entity.GroupName = model.GroupName;
-            entity.GroupDescription = model.GroupDescription;
-            entity.GroupPhone = model.GroupPhone;
-            entity.GroupEmail = model.GroupEmail;
-            entity.GroupAddress = model.GroupAddress;
-            entity.GroupOwner = model.GroupOwner;
-            entity.GroupEstablishedDate = model.GroupEstablishedDate;
-            entity.GroupStatus = model.GroupStatus;
-
-            await _context.SaveChangesAsync();
+            Db.Remove(entity);
+            await Db.SaveChangesAsync();
+            Notify($"已刪除「{entity.GroupName}」");
             return RedirectToAction("Index");
         }
+
+        private Task<GroupInfo?> FindAsync(int id) =>
+            Db.GroupInfos.Include(g => g.Associations).ThenInclude(a => a.Art).FirstOrDefaultAsync(g => g.GroupId == id);
     }
 }

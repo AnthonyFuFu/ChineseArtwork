@@ -1,71 +1,43 @@
-@model ChineseArtwork.Models.Artist
+@using ChineseArtwork.Services
+@model Artist
 @{
-    ViewData["Title"] = "AboutMe";
-    var profilePic = string.IsNullOrEmpty(Model.ArtPicture) ? "~/images/admin/user.png" : Model.ArtPicture;
-    var bgImage = string.IsNullOrEmpty(Model.ArtImage) ? "~/images/admin/banner1.jpg" : Model.ArtImage;
-    var description = string.IsNullOrEmpty(Model.ArtDescription)
-        ? "尚未填寫個人介紹。"
-        : Model.ArtDescription;
-    var artName = string.IsNullOrEmpty(Model.ArtName) ? "" : Model.ArtName;
-    var artCourtesyName = string.IsNullOrEmpty(Model.ArtCourtesyName) ? "" : Model.ArtCourtesyName;
-    var artPseudonymName = string.IsNullOrEmpty(Model.ArtPseudonymName) ? "" : Model.ArtPseudonymName;
+    ViewData["Title"] = "我的帳號";
+    var mine = ViewBag.Contribution as Contribution;
 }
-
-<div>
-    <div class="img_card">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-7 content_section">
-                <div class="content_box">
-                    <div class="content_box_inner">
-                        <div>
-                            <h3>關於我</h3>
-                            <p>@description</p>
-
-                            <!--=================== counter start====================-->
-                            <div class="pt50">
-                                <div class="row justify-content-center">
-                                    <div class="col-12 col-md-4">
-                                        <div class="counter_box">
-                                            <div class="divider"></div>
-                                            <span class="counter">12</span>
-                                            <h5>Years of experience</h5>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-md-4">
-                                        <div class="counter_box">
-                                            <div class="divider"></div>
-                                            <span class="counter">257</span>
-                                            <h5>Happy clients</h5>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-md-4">
-                                        <div class="counter_box">
-                                            <div class="divider"></div>
-                                            <span class="counter">192</span>
-                                            <h5>Projects completed</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!--=================== counter end====================-->
-                        </div>
-
-                        <!--===================profile card start====================-->
-                        <div class="testimonial_carousel mt50">
-                            <div class="testimonial_box">
-                                <p>@description</p>
-                                <div class="testimonial_author">
-                                    <img src="@profilePic" alt="@Model.ArtName">
-                                    <h5>@artName</h5>
-                                    <p>藝術家 <span>@artCourtesyName</span><span>@artPseudonymName</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <!--===================profile card end====================-->
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6 col-5 img_section" style="background-image: url('@Url.Content(bgImage)');"></div>
+@section Actions {
+    <a class="button" asp-action="Password">變更密碼</a>
+}
+<form method="post" class="editor wide-left" enctype="multipart/form-data">
+    <div class="card">
+        <div class="field-row">
+            <div class="field"><label for="name">姓名</label><input id="name" value="@Model.ArtName" disabled /><p class="hint">貢獻以姓名統計，因此不能自行修改</p></div>
+            <div class="field"><label for="account">帳號</label><input id="account" value="@Model.ArtAccount" disabled /></div>
         </div>
+        <div class="field-row">
+            <field for="ArtCourtesyName" label="字" />
+            <field for="ArtPseudonymName" label="號" />
+        </div>
+        <div class="field-row">
+            <field for="ArtEmail" label="Email" type="email" />
+            <field for="ArtPhone" label="電話" />
+        </div>
+        <div class="field-row">
+            <field for="ArtBirthday" label="生日" type="date" />
+            <field for="ArtGender" label="性別" items="Options.Gender" empty="不指定" />
+        </div>
+        <field for="ArtDescription" label="自我介紹" type="textarea" rows="5" />
+        <div class="form-actions"><button type="submit" class="button button-primary">儲存</button></div>
     </div>
-</div>
+    <aside>
+        <section class="card">
+            <h2>我的貢獻</h2>
+            <dl class="my-figures">
+                <div><dt>字形</dt><dd>@((mine?.Glyphs ?? 0).ToString("N0"))</dd></div>
+                <div><dt>詩詞</dt><dd>@((mine?.Poems ?? 0).ToString("N0"))</dd></div>
+                <div><dt>名作</dt><dd>@((mine?.Artworks ?? 0).ToString("N0"))</dd></div>
+                <div><dt>消息</dt><dd>@((mine?.News ?? 0).ToString("N0"))</dd></div>
+            </dl>
+        </section>
+        <div class="card"><partial name="_ImageField" model="Model.ArtPicture" /></div>
+    </aside>
+</form>

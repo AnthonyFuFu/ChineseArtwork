@@ -1,113 +1,89 @@
 using ChineseArtwork.Models;
-using Microsoft.AspNetCore.Authorization;
+using ChineseArtwork.Utils;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Area("Admin")]
-    [Authorize]
-    public class PoetryController : Controller
+    public class PoetryController(ChineseArtworkContext context) : AdminController(context)
     {
-        private readonly ChineseArtworkContext _context;
-
-        public PoetryController(ChineseArtworkContext context)
+        [HttpGet]
+        public async Task<IActionResult> Index(string? q, int? dynastyId, string? category, string? missing, int page = 1)
         {
-            _context = context;
+            var query = Db.Poetries.AsNoTracking().Include(p => p.Author.Dynasty).AsQueryable();
+            if (!string.IsNullOrWhiteSpace(q))
+                query = query.Where(p => p.PoetryTitle.Contains(q) || p.Author.AuthorName.Contains(q) || p.PoetryContent!.Contains(q));
+            if (dynastyId != null) query = query.Where(p => p.Author.DynastyId == dynastyId);
+            if (!string.IsNullOrEmpty(category)) query = query.Where(p => p.PoetryCategory == category);
+            if (missing == "translation") query = query.Where(p => p.PoetryTranslation == null);
+            if (missing == "analysis") query = query.Where(p => p.PoetryAnalysis == null);
+
+            ViewBag.Dynasties = new SelectList(await Db.Dynasties.OrderBy(d => d.DynastySort).ToListAsync(), "DynastyId", "DynastyName", dynastyId);
+            ViewBag.Categories = new SelectList(await CategoriesAsync(), category);
+            return View(await PageAsync(query.OrderBy(p => p.Author.Dynasty.DynastySort).ThenBy(p => p.AuthorId).ThenBy(p => p.PoetryId), page));
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? title, string? authorName, int? dynastyId, string? category)
+        public async Task<IActionResult> Edit(int? id, int? authorId)
         {
-            ViewData["UserName"] = User?.Identity?.Name ?? "User";
-            ViewBag.SearchTitle = title;
-            ViewBag.SearchAuthorName = authorName;
-            ViewBag.SearchDynastyId = dynastyId;
-            ViewBag.SearchCategory = category;
-            ViewBag.Dynasties = await _context.Dynasties.OrderBy(d => d.DynastySort).ToListAsync();
-
-            var query = _context.Poetries
-                .Include(p => p.Author)
-                    .ThenInclude(a => a.Dynasty)
-                .AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(title))
-                query = query.Where(p => p.PoetryTitle.Contains(title));
-            if (!string.IsNullOrWhiteSpace(authorName))
-                query = query.Where(p => p.Author.AuthorName.Contains(authorName));
-            if (dynastyId.HasValue)
-                query = query.Where(p => p.Author.DynastyId == dynastyId.Value);
-            if (!string.IsNullOrWhiteSpace(category))
-                query = query.Where(p => p.PoetryCategory != null && p.PoetryCategory.Contains(category));
-
-            var poetries = await query.OrderByDescending(p => p.PoetryCreateDate).ToListAsync();
-            return View(poetries);
+            var entity = id == null ? new Poetry { AuthorId = authorId ?? 0 } : await Db.Poetries.FindAsync(id);
+            return entity == null ? NotFound() : await EditViewAsync(entity);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Create()
+        [HttpPost, ActionName("Edit")]
+        public async Task<IActionResult> Save(int? id)
         {
-            ViewBag.Authors = await _context.Authors
-                .Include(a => a.Dynasty)
-                .OrderBy(a => a.AuthorName)
-                .ToListAsync();
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Poetry model)
-        {
-            ModelState.Remove("Author");
-            if (ModelState.IsValid)
-            {
-                model.PoetryCreateBy = User?.Identity?.Name ?? "admin";
-                model.PoetryCreateDate = DateTime.Now;
-                model.PoetryUpdateBy = User?.Identity?.Name ?? "admin";
-                model.PoetryUpdateDate = DateTime.Now;
-                _context.Poetries.Add(model);
-                await _context.SaveChangesAsync();
-                return RedirectToAction("Index");
-            }
-            ViewBag.Authors = await _context.Authors
-                .Include(a => a.Dynasty)
-                .OrderBy(a => a.AuthorName)
-                .ToListAsync();
-            return View(model);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var entity = await _context.Poetries.FindAsync(id);
+            var entity = id == null ? new Poetry() : await Db.Poetries.FindAsync(id);
             if (entity == null) return NotFound();
-            ViewBag.Authors = await _context.Authors
-                .Include(a => a.Dynasty)
-                .OrderBy(a => a.AuthorName)
-                .ToListAsync();
-            return View(entity);
-        }
+            if (!await BindAsync(entity, "PoetryTitle", "AuthorId", "PoetryCategory", "PoetryKeywords", "PoetryContent", "PoetryTranslation", "PoetryAnalysis"))
+                return await EditViewAsync(entity);
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Poetry model)
-        {
-            var entity = await _context.Poetries.FindAsync(id);
-            if (entity == null) return NotFound();
-
-            entity.PoetryTitle = model.PoetryTitle;
-            entity.AuthorId = model.AuthorId;
-            entity.PoetryContent = model.PoetryContent;
-            entity.PoetryTranslation = model.PoetryTranslation;
-            entity.PoetryAnalysis = model.PoetryAnalysis;
-            entity.PoetryCategory = model.PoetryCategory;
-            entity.PoetryKeywords = model.PoetryKeywords;
-            entity.PoetryWordCount = model.PoetryWordCount;
-            entity.PoetryUpdateBy = User?.Identity?.Name ?? "admin";
+            entity.PoetryWordCount = HanText.Characters(entity.PoetryContent).Count();
+            entity.PoetryUpdateBy = UserName;
             entity.PoetryUpdateDate = DateTime.Now;
+            if (id == null)
+            {
+                entity.PoetryCreateBy = UserName;
+                entity.PoetryCreateDate = DateTime.Now;
+                Db.Add(entity);
+            }
+            await Db.SaveChangesAsync();
+            Notify($"已儲存《{entity.PoetryTitle}》");
+            return RedirectToAction("Edit", new { id = entity.PoetryId });
+        }
 
-            await _context.SaveChangesAsync();
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var entity = await Db.Poetries.FindAsync(id);
+            if (entity == null) return NotFound();
+            Db.Remove(entity);
+            await Db.SaveChangesAsync();
+            Notify($"已刪除《{entity.PoetryTitle}》");
             return RedirectToAction("Index");
         }
+
+        private async Task<IActionResult> EditViewAsync(Poetry entity)
+        {
+            ViewBag.Authors = (await Db.Authors.AsNoTracking().Include(a => a.Dynasty)
+                    .OrderBy(a => a.Dynasty.DynastySort).ThenBy(a => a.AuthorId).ToListAsync())
+                .GroupBy(a => a.Dynasty.DynastyName)
+                .SelectMany(g =>
+                {
+                    var group = new SelectListGroup { Name = g.Key };
+                    return g.Select(a => new SelectListItem(a.AuthorName, a.AuthorId.ToString()) { Group = group });
+                }).ToList();
+            ViewBag.Categories = await CategoriesAsync();
+
+            var characters = HanText.Characters(entity.PoetryContent).Distinct().ToList();
+            var words = (await Db.Dictionaries.Where(d => characters.Contains(d.DictWord)).Select(d => d.DictWord).ToListAsync()).ToHashSet();
+            ViewBag.MissingCharacters = characters.Where(c => !words.Contains(c)).ToList();
+            return View("Edit", entity);
+        }
+
+        private Task<List<string>> CategoriesAsync() => Db.Poetries
+            .Where(p => p.PoetryCategory != null && p.PoetryCategory != "")
+            .GroupBy(p => p.PoetryCategory!).OrderByDescending(g => g.Count()).Select(g => g.Key).ToListAsync();
     }
 }
