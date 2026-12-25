@@ -1,0 +1,26 @@
+@page
+@model ChineseArtwork.Areas.Admin.Pages.Categories.CreateModel
+@{
+    ViewData["Title"] = "新增分類";
+    ViewData["Back"] = "作品分類";
+    ViewData["BackUrl"] = Url.Page("Index");
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <div class="field">
+            <label asp-for="Input.Name"></label>
+            <input asp-for="Input.Name" required />
+            <p class="error"><span asp-validation-for="Input.Name"></span></p>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Code"></label>
+            <input asp-for="Input.Code" required placeholder="例如：painting" aria-describedby="code-hint" />
+            <p class="hint" id="code-hint">用在網站的網址，建立後不能修改</p>
+            <p class="error"><span asp-validation-for="Input.Code"></span></p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="button button-primary">儲存</button>
+        <a class="button button-quiet" asp-page="Index">取消</a>
+    </div>
+</form>

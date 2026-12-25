@@ -4,34 +4,59 @@
     ViewData["Title"] = isNew ? "新增社團" : Model.GroupName;
     ViewData["Back"] = "社團";
 }
-<div class="editor wide-left">
-    <form method="post" class="card">
-        <div class="field-row">
-            <field for="GroupName" label="名稱" />
-            <field for="GroupStatus" label="狀態" items="Options.Enabled" />
-        </div>
-        <div class="field-row">
-            <field for="GroupOwner" label="負責人" />
-            <field for="GroupEstablishedDate" label="成立日期" type="date" />
-        </div>
-        <div class="field-row">
-            <field for="GroupPhone" label="電話" />
-            <field for="GroupEmail" label="Email" type="email" />
-        </div>
-        <field for="GroupAddress" label="地址" />
-        <field for="GroupDescription" label="介紹" type="textarea" rows="5" />
-        <partial name="_FormActions" model="@(isNew ? null : $"「{Model.GroupName}」會從社團清單移除。")" />
-    </form>
-    @if (!isNew)
-    {
-        <aside class="card">
-            <h2>@Model.Associations.Count 位成員</h2>
-            <ul class="links">
-                @foreach (var member in Model.Associations)
-                {
-                    <li>@member.Art.ArtName<small>@member.AssocRole</small></li>
-                }
-            </ul>
-        </aside>
-    }
-</div>
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <field for="GroupName" label="名稱" />
+        <field for="GroupStatus" label="狀態" items="Options.Enabled" />
+    </div>
+    <div class="field-row">
+        <field for="GroupOwner" label="負責人" />
+        <field for="GroupEstablishedDate" label="成立日期" type="date" />
+    </div>
+    <div class="field-row">
+        <field for="GroupPhone" label="電話" />
+        <field for="GroupEmail" label="Email" type="email" />
+    </div>
+    <field for="GroupAddress" label="地址" />
+    <field for="GroupDescription" label="介紹" type="textarea" rows="5" />
+    <partial name="_FormActions" model="@(isNew ? null : $"「{Model.GroupName}」會從社團清單移除。")" />
+</form>
+@if (!isNew)
+{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    <section aria-labelledby="members">
+        <header class="section-head">
+            <h2 id="members">@Model.Associations.Count 位成員</h2>
+            <a class="button" asp-action="EditMember" asp-route-id="" asp-route-groupId="@Model.GroupId">新增成員</a>
+        </header>
+        @if (Model.Associations.Count > 0)
+        {
+            <div class="card table-wrap">
+                <table>
+                    <thead><tr><th>姓名</th><th>帳號</th><th>職務</th><th>入會日期</th><th>有效期限</th><th>狀態</th><th>備註</th><th><span class="sr-only">操作</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var member in Model.Associations)
+                        {
+                            <tr>
+                                <th scope="row"><a class="title" asp-action="EditMember" asp-route-id="@member.AssocId">@member.Art.ArtName</a></th>
+                                <td>@member.Art.ArtAccount</td>
+                                <td>@(member.AssocRole ?? "—")</td>
+                                <td>@(member.AssocJoinDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                                <td>
+                                    @(member.AssocValidUntil?.ToString("yyyy-MM-dd") ?? "—")
+                                    @if (member.AssocValidUntil < today)
+                                    {
+                                        <span class="tag">已到期</span>
+                                    }
+                                </td>
+                                <td><span class="status" data-on="@member.AssocStatus">@Options.Enabled.Label(member.AssocStatus)</span></td>
+                                <td class="excerpt">@(member.AssocRemark ?? "—")</td>
+                                <td class="row-action"><a class="button button-small" asp-action="EditMember" asp-route-id="@member.AssocId" aria-label="編輯成員 @member.Art.ArtName">編輯</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

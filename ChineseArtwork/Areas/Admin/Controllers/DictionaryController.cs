@@ -2,6 +2,7 @@ using ChineseArtwork.Areas.Admin.ViewModels;
 using ChineseArtwork.Models;
 using ChineseArtwork.Services.Interfaces;
 using ChineseArtwork.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>文字管理：字典的字，以及每個字的字形圖片</summary>
+    [Authorize(Roles = Permissions.Dictionary)]
     public class DictionaryController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         // 資料庫預設定序會把部分罕用字視為相同，比對文字時須逐碼比對

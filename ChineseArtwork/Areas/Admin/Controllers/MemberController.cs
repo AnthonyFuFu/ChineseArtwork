@@ -1,9 +1,11 @@
 using ChineseArtwork.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
+    [Authorize(Roles = Permissions.Members)]
     public class MemberController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

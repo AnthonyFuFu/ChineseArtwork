@@ -1,0 +1,36 @@
+@model Association
+@{
+    var isNew = Model.AssocId == 0;
+    var groupUrl = Url.Action("Edit", new { id = Model.GroupId, groupId = "" });
+    ViewData["Title"] = isNew ? "新增成員" : Model.Art.ArtName;
+    ViewData["Back"] = Model.Group.GroupName;
+    ViewData["BackUrl"] = groupUrl;
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        @if (isNew)
+        {
+            <field for="ArtId" label="藝術家" items="ViewBag.Artists" empty="請選擇" hint="名單來自「後台帳號」" />
+        }
+        else
+        {
+            <div class="field"><label for="account">帳號</label><input id="account" value="@Model.Art.ArtAccount" disabled /></div>
+        }
+        <field for="AssocRole" label="職務" placeholder="例如：會員、理事" />
+    </div>
+    <div class="field-row">
+        <field for="AssocJoinDate" label="入會日期" type="date" />
+        <field for="AssocPaymentDate" label="繳費日期" type="date" />
+        <field for="AssocValidUntil" label="有效期限" type="date" />
+    </div>
+    <field for="AssocStatus" label="狀態" items="Options.Enabled" />
+    <field for="AssocRemark" label="備註" type="textarea" rows="4" />
+    <div class="form-actions">
+        <button type="submit" class="button button-primary">儲存</button>
+        <a class="button button-quiet" href="@groupUrl">取消</a>
+        @if (!isNew)
+        {
+            <button type="submit" class="button button-danger push" asp-action="DeleteMember" asp-route-id="@Model.AssocId" formnovalidate data-confirm="@Model.Art.ArtName 會移出「@Model.Group.GroupName」，帳號本身不受影響。">移出社團</button>
+        }
+    </div>
+</form>

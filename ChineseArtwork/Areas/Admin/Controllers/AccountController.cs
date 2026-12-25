@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     [Area("Admin")]
@@ -55,30 +54,6 @@ namespace ChineseArtwork.Areas.Admin.Controllers
                 return View(model);
             }
 
-            // 創建身份聲明
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, artist.ArtName),
-                new Claim(ClaimTypes.NameIdentifier, artist.ArtId.ToString()),
-                new Claim(ClaimTypes.Email, artist.ArtEmail),
-                new Claim("AccountType", "Artist"),
-                new Claim("ArtistId", artist.ArtId.ToString())
-            };
-
-            // 添加權限聲明（如果有授權資料）
-            var authorities = await _context.Authorities
-                .Include(a => a.Func)
-                .Where(a => a.ArtId == artist.ArtId && a.AuthStatus == 1)
-                .ToListAsync();
-
-            foreach (var authority in authorities)
-            {
-                claims.Add(new Claim(ClaimTypes.Role, authority.Func.FuncName));
-            }
-
-            var claimsIdentity = new ClaimsIdentity(
-                claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = model.RememberMe,
@@ -87,7 +62,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
 
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity),
+                (await SignedInArtist.LoadAsync(_context, artist.ArtId))!,
                 authProperties);
 
             // 登入成功，重定向到指定頁面或默認頁面
@@ -109,5 +84,8 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             return RedirectToAction("Login");
         }
 
+        /// <summary>已登入，但沒有這一頁的權限</summary>
+        [HttpGet, Authorize]
+        public IActionResult Denied() => View();
     }
 }

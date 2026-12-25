@@ -1,5 +1,6 @@
 using ChineseArtwork.Models;
 using ChineseArtwork.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>首頁輪播；對應的消息上架時才會顯示</summary>
+    [Authorize(Roles = Permissions.Artworks)]
     public class BannerController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]

@@ -3,6 +3,7 @@ using ChineseArtwork.Areas.Admin.ViewModels;
 using ChineseArtwork.Models;
 using ChineseArtwork.Services;
 using ChineseArtwork.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
@@ -40,7 +41,10 @@ namespace ChineseArtwork.Areas.Admin.Controllers
 
             me.ArtPassword = passwords.HashPassword(form.New);
             await Db.SaveChangesAsync();
-            Notify("密碼已更新，下次請用新密碼登入");
+            // 換密碼會讓所有裝置登出，這台重新登入以免中斷
+            var session = await HttpContext.AuthenticateAsync();
+            await HttpContext.SignInAsync((await SignedInArtist.LoadAsync(Db, me.ArtId))!, session.Properties);
+            Notify("密碼已更新，其他裝置需要用新密碼重新登入");
             return RedirectToAction("Index");
         }
 

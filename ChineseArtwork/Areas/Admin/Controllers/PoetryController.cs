@@ -1,11 +1,13 @@
 using ChineseArtwork.Models;
 using ChineseArtwork.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
+    [Authorize(Roles = Permissions.Poetry)]
     public class PoetryController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

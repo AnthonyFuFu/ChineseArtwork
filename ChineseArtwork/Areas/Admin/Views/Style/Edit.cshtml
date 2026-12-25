@@ -1,0 +1,15 @@
+@model Style
+@{
+    var isNew = Model.StyleId == 0;
+    ViewData["Title"] = isNew ? "新增書體或風格" : Model.StyleName;
+    ViewData["Back"] = "書體與風格";
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <field for="StyleName" label="名稱" />
+        <field for="CatId" label="分類" items="ViewBag.Categories" empty="請選擇" hint="選「字畫」就會成為字典的書體" />
+    </div>
+    <field for="StyleStatus" label="狀態" items="Options.Enabled" hint="停用後不再出現在選單；已經有字形或名作的仍會顯示" />
+    <field for="StyleDescription" label="說明" type="textarea" rows="4" />
+    <partial name="_FormActions" model="@(isNew ? null : $"「{Model.StyleName}」會從清單移除。")" />
+</form>

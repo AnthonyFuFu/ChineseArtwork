@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model ChineseArtwork.Areas.Admin.Pages.Categories.DeleteModel
+@{
+    ViewData["Title"] = $"刪除「{Model.Category.CatName}」";
+    ViewData["Back"] = "作品分類";
+    ViewData["BackUrl"] = Url.Page("Index", new { id = "" });
+}
+<form method="post" class="card narrow-form">
+    @if (Model.InUse)
+    {
+        <p>這個分類還有 @Model.Styles 種書體或風格、@Model.Artworks 件作品，不能刪除。</p>
+    }
+    else
+    {
+        <p>刪除後不能復原。</p>
+    }
+    <div class="form-actions">
+        @if (!Model.InUse)
+        {
+            <button type="submit" class="button button-danger">刪除</button>
+        }
+        <a class="button" asp-page="Index" asp-route-id="">返回</a>
+    </div>
+</form>

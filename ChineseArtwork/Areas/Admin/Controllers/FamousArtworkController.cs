@@ -1,5 +1,6 @@
 using ChineseArtwork.Models;
 using ChineseArtwork.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>名作：前台「藝術品」頁的內容</summary>
+    [Authorize(Roles = Permissions.Artworks)]
     public class FamousArtworkController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]
@@ -120,7 +122,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         private async Task FillOptionsAsync()
         {
             ViewBag.Categories = new SelectList(await Db.Categories.ToListAsync(), "CatId", "CatName");
-            ViewBag.Styles = new SelectList(await Db.Styles.Include(s => s.Cat).OrderBy(s => s.CatId).ThenBy(s => s.StyleId).ToListAsync(),
+            ViewBag.Styles = new SelectList(await Db.Styles.Include(s => s.Cat).Where(s => s.StyleStatus == 1 || s.FamousArtworks.Any()).OrderBy(s => s.CatId).ThenBy(s => s.StyleId).ToListAsync(),
                 "StyleId", "StyleName", null, "Cat.CatName");
             ViewBag.Artists = new SelectList(await Db.FamousArtists.OrderBy(a => a.FmsArtId).ToListAsync(), "FmsArtId", "FmsArtName");
         }

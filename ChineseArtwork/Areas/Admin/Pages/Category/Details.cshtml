@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model ChineseArtwork.Areas.Admin.Pages.Categories.DetailsModel
+@{
+    var category = Model.Category;
+    ViewData["Title"] = category.CatName;
+    ViewData["Back"] = "作品分類";
+    ViewData["BackUrl"] = Url.Page("Index", new { id = "" });
+}
+@section Actions {
+    <a class="button button-primary" asp-page="Edit" asp-route-id="@category.CatId">編輯</a>
+}
+<div class="columns even">
+    <section class="card">
+        <h2>@category.Styles.Count 種書體或風格</h2>
+        <ul class="links">
+            @foreach (var style in category.Styles)
+            {
+                <li>@style.StyleName</li>
+            }
+        </ul>
+    </section>
+    <section class="card">
+        <h2>@category.FamousArtworks.Count 件名作</h2>
+        <ul class="links">
+            @foreach (var artwork in category.FamousArtworks)
+            {
+                <li><a asp-area="Admin" asp-controller="FamousArtwork" asp-action="Edit" asp-route-id="@artwork.FmsAwId">@artwork.FmsAwTitle</a></li>
+            }
+        </ul>
+    </section>
+</div>

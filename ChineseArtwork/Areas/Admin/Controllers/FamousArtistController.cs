@@ -1,10 +1,12 @@
 using ChineseArtwork.Models;
 using ChineseArtwork.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
+    [Authorize(Roles = Permissions.Artworks)]
     public class FamousArtistController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]

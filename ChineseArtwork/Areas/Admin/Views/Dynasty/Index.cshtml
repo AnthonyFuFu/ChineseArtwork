@@ -1,0 +1,26 @@
+@model List<DynastyRow>
+@{
+    ViewData["Title"] = "朝代";
+    ViewData["Lead"] = "網站與 App 的詩詞依這個順序排列；還沒有詩詞的朝代不會顯示。";
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增朝代</a>
+}
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th class="number">順序</th><th>朝代</th><th class="number">作者</th><th class="number">詩詞</th><th>說明</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="number">@item.Sort</td>
+                    <th scope="row"><a class="title" asp-action="Edit" asp-route-id="@item.Id">@item.Name</a></th>
+                    <td class="number"><a asp-controller="Author" asp-action="Index" asp-route-dynastyId="@item.Id" aria-label="@item.Name 的 @item.Authors 位作者">@item.Authors</a></td>
+                    <td class="number"><a asp-controller="Poetry" asp-action="Index" asp-route-dynastyId="@item.Id" aria-label="@item.Name 的 @item.Poems 首詩詞">@item.Poems</a></td>
+                    <td class="excerpt">@(item.Description ?? "—")</td>
+                    <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@item.Id" aria-label="編輯 @item.Name">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

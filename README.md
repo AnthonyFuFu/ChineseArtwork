@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🖌️ ChineseArtwork（中華書畫藝術網）
+# 🖌️ 墨池集 ChineseArtwork
 
-**書法字典・歷代名家・古典詩詞，以 ASP.NET Core MVC 打造的書畫藝術內容管理系統**
+**書法字典・歷代名家・古典詩詞，以 ASP.NET Core 打造的書畫藝術內容管理系統**
 
 [![.NET](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC_|_Razor_Pages-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core)
 [![EF Core](https://img.shields.io/badge/EF_Core-8-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/ef/core/)
 [![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Python](https://img.shields.io/badge/Python-資料爬取-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -25,7 +25,7 @@
 
 ## 📖 專案簡介
 
-ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
+「墨池集」是一套以中華書畫為主題的網站，整理**漢字字典（部首、筆畫、歷代字形）**、**歷代書畫名家**與**古典詩詞**，並提供藝術家、社團與會員的管理功能。
 
 - ⚙️ **本專案**：後台管理系統（ASP.NET Core MVC + Razor），以及提供給前台使用的 Web API
 - 🖥️ **前台**：[chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork)，Angular 21 + SSR
@@ -36,16 +36,31 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 
 | | 模組 | 說明 |
 |:---:|---|---|
-| 🔐 | **登入 / 登出** | Cookie 驗證、「記住我」（30 天）、依權限表（`Authority` → `Function`）發放角色 Claims；密碼使用 **PBKDF2 + 隨機 Salt** 雜湊 |
+| 🔐 | **登入 / 登出** | Cookie 驗證、「保持登入」（30 天）；每次請求依權限表（`Authority` → `Function`）重新讀取權限，停用帳號或換密碼會立即登出其他裝置；密碼使用 **PBKDF2 + 隨機 Salt** 雜湊 |
 | 📊 | **總覽** | 貢獻排行（全部 / 近 30 天 / 近 7 天）、各書體收錄比例、各朝代與主題的詩詞數、詩詞完整度，以及詩詞用到但字典還沒有的字 |
 | 📖 | **文字管理** | 一列一個字，直接看到各書體的字形與缺漏；可查整句、部首、筆畫、缺少的書體；編輯頁可一次上傳多張字形 |
-| 📜 | **詩詞 / 詩詞作者** | 依標題、作者、詩句、朝代、分類與待補項目搜尋；自動計算字數，並檢查用字是否已收錄 |
-| 🎨 | **名家 / 名作** | 歷代書畫名家與作品，作品可上傳多張圖片 |
+| 🖋️ | **書體與風格** | 字典的書體與名作的風格，可停用；使用中的不能刪除 |
+| 📜 | **詩詞 / 詩詞作者 / 朝代** | 依標題、作者、詩句、朝代、分類與待補項目搜尋；自動計算字數，並檢查用字是否已收錄；朝代可調整前台的排列順序 |
+| 🎨 | **名家 / 名作 / 作品分類** | 歷代書畫名家與作品，作品可上傳多張圖片 |
 | 📰 | **最新消息 / 首頁輪播** | 前台首頁與消息頁的內容，可上架、下架 |
-| 👥 | **社團 / 會員** | 名稱、聯絡方式與狀態 |
+| 👥 | **社團 / 會員** | 名稱、聯絡方式與狀態；社團成員的職務、入會日期與有效期限 |
+| 🔑 | **後台帳號** | 新增帳號、重設密碼，並勾選每個帳號可以使用的頁面 |
 | 🧑‍🎨 | **我的帳號** | 個人資料、自己的貢獻數與變更密碼 |
 
-所有頁面都要登入才能使用。還有關聯資料的項目（例如仍有詩詞的作者）不能刪除；刪除圖片只移除資料，圖檔會留在伺服器上。
+所有頁面都要登入才能使用，並依權限顯示選單。還有關聯資料的項目（例如仍有詩詞的作者）不能刪除；刪除圖片只移除資料，圖檔會留在伺服器上。
+
+#### 兩種伺服器端寫法
+
+後台同時保留 ASP.NET Core 前後端不分離的兩種寫法，方便對照：
+
+| | MVC | Razor Pages |
+|---|---|---|
+| 用在 | 大部分頁面 | 作品分類（`Areas/Admin/Pages/Category`） |
+| 結構 | 一個 Controller 處理多個畫面，View 另外放 | 一個畫面一組 `.cshtml` 與 `.cshtml.cs` |
+| 網址 | 由路由規則對應到 Controller 與 Action | 就是檔案的位置 |
+| 處理請求 | Action 方法 | `OnGetAsync`、`OnPostAsync` |
+| 表單資料 | Action 參數或模型繫結 | `[BindProperty]` 屬性 |
+| 適合 | 多個畫面共用邏輯、同時提供 API | 各自獨立的表單頁 |
 
 ### 🔌 Web API（`Controllers`）
 
@@ -65,7 +80,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 
 | 分類 | 技術 |
 |------|------|
-| 框架 | ASP.NET Core 8（MVC + Areas） |
+| 框架 | ASP.NET Core 8（MVC + Razor Pages + Areas） |
 | 資料存取 | Entity Framework Core 8（**DB First**，`Scaffold-DbContext` 產生模型） |
 | 資料庫 | SQL Server |
 | 驗證 | Cookie Authentication、Claims、`KeyDerivation.Pbkdf2` |
@@ -109,6 +124,7 @@ ChineseArtwork 是一套以中華書畫為主題的網站，整理**漢字字典
 ChineseArtwork/
 ├── Areas/Admin/
 │   ├── Controllers/        # 後台各模組，共用的繫結、分頁與圖片上傳在 AdminController
+│   ├── Pages/Category/     # 作品分類：以 Razor Pages 實作的新增、刪除、修改、查詢
 │   ├── TagHelpers/         # <field>：依資料庫欄位產生表單欄位
 │   ├── ViewModels/         # 各頁面的資料
 │   └── Views/              # 後台頁面與共用版面

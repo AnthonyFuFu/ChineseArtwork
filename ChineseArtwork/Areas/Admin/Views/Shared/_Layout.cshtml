@@ -1,41 +1,37 @@
 @{
-    // 頁面以 ViewData 提供：Title 標題、Back 返回的列表（選填）、Lead 說明（選填）
-    var current = ViewContext.RouteData.Values["controller"]?.ToString();
-    (string Heading, (string Controller, string Label)[] Items)[] menu =
-    [
-        ("", [("Dashboard", "總覽")]),
-        ("字典與詩詞", [("Dictionary", "文字管理"), ("Poetry", "詩詞"), ("Author", "詩詞作者")]),
-        ("展示內容", [("FamousArtist", "名家"), ("FamousArtwork", "名作"), ("News", "最新消息"), ("Banner", "首頁輪播")]),
-        ("人員", [("Group", "社團"), ("Member", "會員")]),
-    ];
+    // 頁面以 ViewData 提供：Title 標題、Back 返回的頁面（選填）、BackUrl 返回的網址（選填，預設為列表）、Lead 說明（選填）
+    // MVC 的頁面有 controller，Razor Pages 的頁面則是 page（例如 /Category/Edit）
+    var route = ViewContext.RouteData.Values;
+    var current = route["controller"]?.ToString() ?? route["page"]?.ToString()?.Split('/')[1];
 }
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
     <partial name="_Head" />
-    <title>@ViewData["Title"]｜藝術殿堂後台</title>
+    <title>@ViewData["Title"]｜@(Site.Name)後台</title>
 </head>
 <body>
     <a class="skip" href="#main">跳到主要內容</a>
     <header class="topbar">
         <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sidebar">選單</button>
-        <span class="topbar-title">藝術殿堂</span>
+        <span class="topbar-title">@Site.Name</span>
     </header>
     <aside class="sidebar" id="sidebar">
         <a class="brand" asp-controller="Dashboard" asp-action="Index" asp-route-id="">
-            <span class="seal" aria-hidden="true">藝</span>
-            <span><b>藝術殿堂</b><small>後台管理</small></span>
+            <span class="seal" aria-hidden="true">@Site.Seal</span>
+            <span><b>@Site.Name</b><small>後台管理</small></span>
         </a>
         <nav aria-label="主選單">
-            @foreach (var (heading, items) in menu)
+            @foreach (var (heading, items) in Permissions.Menu)
             {
-                @if (heading != "")
+                var allowed = items.Where(i => i.Permission == null || User.IsInRole(i.Permission)).ToList();
+                @if (heading != "" && allowed.Count > 0)
                 {
                     <p class="nav-heading">@heading</p>
                 }
-                @foreach (var (controller, label) in items)
+                @foreach (var (controller, label, _) in allowed)
                 {
-                    <a class="nav-link" asp-controller="@controller" asp-action="Index" asp-route-id="" aria-current="@(controller == current ? "page" : null)">@label</a>
+                    <a class="nav-link" href="~/Admin/@controller" aria-current="@(controller == current ? "page" : null)">@label</a>
                 }
             }
         </nav>
@@ -52,7 +48,7 @@
             <div>
                 @if (ViewData["Back"] is string back)
                 {
-                    <a class="back" asp-action="Index" asp-route-id="">← @back</a>
+                    <a class="back" href="@(ViewData["BackUrl"] ?? Url.Action("Index", new { id = "" }))">← @back</a>
                 }
                 <h1>@ViewData["Title"]</h1>
                 @if (ViewData["Lead"] is string lead)

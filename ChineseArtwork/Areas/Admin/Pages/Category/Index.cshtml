@@ -1,0 +1,32 @@
+@page
+@model ChineseArtwork.Areas.Admin.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "作品分類";
+}
+@section Actions {
+    <a class="button button-primary" asp-page="Create">新增分類</a>
+}
+<form class="filters card" method="get">
+    <div class="field grow">
+        <label asp-for="Q">關鍵字</label>
+        <input asp-for="Q" type="search" name="q" placeholder="名稱或代碼" />
+    </div>
+    <div class="filter-actions"><button type="submit" class="button">查詢</button><a class="button button-quiet" asp-page="Index">清除</a></div>
+</form>
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>名稱</th><th>代碼</th><th class="number">書體或風格</th><th class="number">名作</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <th scope="row"><a class="title" asp-page="Details" asp-route-id="@row.Id">@row.Name</a></th>
+                    <td>@(row.Code ?? "—")</td>
+                    <td class="number">@row.Styles</td>
+                    <td class="number">@row.Artworks</td>
+                    <td class="row-action"><a class="button button-small" asp-page="Edit" asp-route-id="@row.Id" aria-label="編輯 @row.Name">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

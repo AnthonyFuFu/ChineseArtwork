@@ -1,0 +1,49 @@
+@model Artist
+@{
+    var isNew = Model.ArtId == 0;
+    ViewData["Title"] = isNew ? "新增帳號" : $"{Model.ArtName}（{Model.ArtAccount}）";
+    ViewData["Back"] = "後台帳號";
+    var granted = (List<int>)ViewBag.Granted;
+}
+<form method="post" class="editor wide-left">
+    <div class="card">
+        <div class="field-row">
+            @if (isNew)
+            {
+                <field for="ArtAccount" label="帳號" />
+            }
+            else
+            {
+                <div class="field"><label for="account">帳號</label><input id="account" value="@Model.ArtAccount" disabled /></div>
+            }
+            <div class="field">
+                <label for="password">@(isNew ? "密碼" : "重設密碼")</label>
+                <input type="password" id="password" name="password" minlength="10" autocomplete="new-password" required="@isNew" />
+                <p class="hint">至少 10 個字@(isNew ? "" : "；留空表示不修改")</p>
+                <p class="error">@Html.ValidationMessage("password")</p>
+            </div>
+        </div>
+        <div class="field-row">
+            <field for="ArtName" label="姓名" hint="貢獻以姓名統計；改名後，之前的紀錄仍算在原本的名字" />
+            <field for="ArtGender" label="性別" items="Options.Gender" empty="不指定" />
+        </div>
+        <div class="field-row">
+            <field for="ArtEmail" label="Email" type="email" />
+            <field for="ArtPhone" label="電話" />
+        </div>
+        <field for="ArtStatus" label="狀態" items="Options.Enabled" hint="停用後立即登出，也不能再登入" />
+        <partial name="_FormActions" model="null" />
+    </div>
+    <fieldset class="card">
+        <legend>可以使用的頁面</legend>
+        <p class="error">@Html.ValidationMessage("permissions")</p>
+        @foreach (var function in (List<Function>)ViewBag.Functions)
+        {
+            <label class="check permission">
+                <input type="checkbox" name="permissions" value="@function.FuncId" checked="@granted.Contains(function.FuncId)" />
+                <span>@Permissions.PagesOf(function.FuncName)</span>
+            </label>
+        }
+        <p class="hint">總覽和「我的帳號」每個人都能使用。存檔後立即生效。</p>
+    </fieldset>
+</form>

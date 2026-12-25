@@ -1,0 +1,41 @@
+@model Paged<Artist>
+@{
+    ViewData["Title"] = "後台帳號";
+    ViewData["Lead"] = "誰可以登入後台，以及各自能使用哪些頁面。";
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增帳號</a>
+}
+<form class="filters card" method="get">
+    <partial name="_Search" model='"姓名、帳號或 Email"' />
+    <partial name="_Filter" model='("status", "狀態", (IEnumerable<SelectListItem>)Options.Enabled)' />
+    <div class="filter-actions"><button type="submit" class="button">查詢</button><a class="button button-quiet" asp-action="Index">清除</a></div>
+</form>
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>姓名</th><th>帳號</th><th>Email</th><th>可以使用</th><th>狀態</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <th scope="row"><a class="title" asp-action="Edit" asp-route-id="@item.ArtId">@item.ArtName</a></th>
+                    <td>@item.ArtAccount</td>
+                    <td>@item.ArtEmail</td>
+                    <td class="permissions">
+                        @if (item.Authorities.Count == 0)
+                        {
+                            @:只有總覽
+                        }
+                        else
+                        {
+                            @string.Join("、", item.Authorities.OrderBy(a => a.FuncId).Select(a => Permissions.PagesOf(a.Func.FuncName)))
+                        }
+                    </td>
+                    <td><span class="status" data-on="@item.ArtStatus">@Options.Enabled.Label(item.ArtStatus)</span></td>
+                    <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@item.ArtId" aria-label="編輯 @item.ArtAccount">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="Model" />

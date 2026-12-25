@@ -1,0 +1,22 @@
+@page "{id:int}"
+@model ChineseArtwork.Areas.Admin.Pages.Categories.EditModel
+@{
+    ViewData["Title"] = "編輯分類";
+    ViewData["Back"] = "作品分類";
+    ViewData["BackUrl"] = Url.Page("Index", new { id = "" });
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <div class="field">
+            <label asp-for="Input.Name"></label>
+            <input asp-for="Input.Name" required />
+            <p class="error"><span asp-validation-for="Input.Name"></span></p>
+        </div>
+        <div class="field"><label for="code">代碼</label><input id="code" value="@Model.Code" disabled /></div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="button button-primary">儲存</button>
+        <a class="button button-quiet" asp-page="Index" asp-route-id="">取消</a>
+        <a class="button button-danger push" asp-page="Delete" asp-route-id="@RouteData.Values["id"]">刪除</a>
+    </div>
+</form>

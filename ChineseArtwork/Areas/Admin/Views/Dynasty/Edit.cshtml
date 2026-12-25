@@ -1,0 +1,14 @@
+@model Dynasty
+@{
+    var isNew = Model.DynastyId == 0;
+    ViewData["Title"] = isNew ? "新增朝代" : Model.DynastyName;
+    ViewData["Back"] = "朝代";
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <field for="DynastyName" label="名稱" />
+        <field for="DynastySort" label="順序" type="number" hint="填要排在第幾位，其他朝代會自動往後移" />
+    </div>
+    <field for="DynastyDescription" label="說明" type="textarea" rows="5" />
+    <partial name="_FormActions" model="@(isNew ? null : $"「{Model.DynastyName}」會從朝代清單移除。")" />
+</form>

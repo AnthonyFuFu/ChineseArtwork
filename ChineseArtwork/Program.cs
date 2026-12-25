@@ -1,3 +1,4 @@
+using ChineseArtwork.Areas.Admin;
 using ChineseArtwork.Dao.Implementations;
 using ChineseArtwork.Dao.Interfaces;
 using ChineseArtwork.Models;
@@ -19,6 +20,9 @@ builder.Services.AddControllersWithViews(options =>
     })
     .AddViewOptions(options => options.HtmlHelperOptions.ClientValidationEnabled = false); // 後台用瀏覽器內建的檢查
 
+// Razor Pages（後台的作品分類）；整個後台資料夾都要登入，新增頁面時不會漏掉
+builder.Services.AddRazorPages(options => options.Conventions.AuthorizeAreaFolder("Admin", "/"));
+
 builder.Services.AddDbContext<ChineseArtworkContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ChineseArtwork")));
 
@@ -27,7 +31,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.LoginPath = "/Admin/Account/Login";
         options.LogoutPath = "/Admin/Account/Logout";
-        options.AccessDeniedPath = "/Admin/Account/Login";
+        options.AccessDeniedPath = "/Admin/Account/Denied";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
 
         // API 未登入時回 401，不要轉址到登入頁
@@ -39,7 +43,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
-
+        options.Events.OnValidatePrincipal = SignedInArtist.ValidateAsync;
     });
 
 builder.Services.AddAuthorization();
@@ -111,5 +115,7 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapRazorPages();
 
 app.Run();
