@@ -68,8 +68,6 @@
 
 | 方法 | 路徑 | 說明 |
 |------|------|------|
-| `GET` | `/api/member` | 會員列表 |
-| `GET` | `/api/member/{id}` | 單一會員 |
 | `POST` | `/api/image/upload` | 上傳圖片並以 **ImageSharp** 壓縮縮圖（須先登入後台，未登入回 401） |
 | `GET` | `/api/dictionary/characters?q=河林` | 每個字的字形圖片 |
 | `GET` | `/api/dictionary/styles` | 字典收錄的書體 |
@@ -91,7 +89,7 @@
 | 資料存取 | Entity Framework Core 8（**DB First**，`Scaffold-DbContext` 產生模型） |
 | 資料庫 | SQL Server |
 | 驗證 | Cookie Authentication、Claims、`KeyDerivation.Pbkdf2` |
-| 分層 | Controller → Service → Dao（介面與實作分離，透過 DI 注入） |
+| 分層 | Controller → Service（介面與實作分離，透過 DI 注入） |
 | 圖片處理 | SixLabors.ImageSharp |
 | 後台 UI | 自有樣式與原生 JavaScript（`wwwroot/css/admin`、`wwwroot/js/admin`），不使用前端框架 |
 | 資料爬取 | Python（requests、BeautifulSoup、pandas） |
@@ -137,8 +135,7 @@ ChineseArtwork/
 │   ├── ViewModels/         # 各頁面的資料
 │   └── Views/              # 後台頁面與共用版面
 ├── Controllers/            # Web API
-├── Services/               # 介面 + 實作：Member、Password、Image；Contributions 統計貢獻
-├── Dao/                    # 介面 + 實作：MemberDao
+├── Services/               # 介面 + 實作：Password、Image；Contributions 統計貢獻
 ├── Models/                 # EF Core DB First 產生的實體與 DbContext
 ├── Utils/                  # 圖片壓縮、漢字判斷
 ├── wwwroot/                # 靜態資源、後台樣式、上傳圖片
@@ -185,7 +182,6 @@ dotnet run
 |------|------|
 | 後台登入 | `https://localhost:<port>/Admin/Account/Login` |
 | 後台首頁 | `https://localhost:<port>/Admin` |
-| 會員 API | `https://localhost:<port>/api/member` |
 
 ### 重新產生 EF Core 模型（DB First）
 

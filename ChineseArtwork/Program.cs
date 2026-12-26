@@ -1,6 +1,4 @@
 using ChineseArtwork.Areas.Admin;
-using ChineseArtwork.Dao.Implementations;
-using ChineseArtwork.Dao.Interfaces;
 using ChineseArtwork.Models;
 using ChineseArtwork.Services;
 using ChineseArtwork.Services.Implementations;
@@ -54,10 +52,6 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SiteTokens>();
-
-builder.Services.AddScoped<IMemberDao, MemberDao>();
-
-builder.Services.AddScoped<IMemberService, MemberService>();
 
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 
