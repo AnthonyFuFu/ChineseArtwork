@@ -79,6 +79,7 @@
 | `POST` | `/api/account/login` | 前台登入，會員與藝術家都可以；回傳 30 天有效的 Token 與個人資料 |
 | `GET` | `/api/account/options` | 目前開放的註冊方式（信箱、Google） |
 | `POST` | `/api/account/register`、`/verify`、`/verify/resend` | 會員以信箱註冊、輸入驗證碼開通、重寄驗證碼 |
+| `POST` | `/api/account/password/forgot`、`/password/reset` | 會員忘記密碼：寄驗證碼到信箱、以驗證碼設定新密碼並登入（藝術家由管理者在後台重設） |
 | `GET` | `/api/account/google/start`、`/callback` | 前往 Google 登入（OAuth 2.0 + OpenID Connect），再回到前台或 App |
 | `POST` | `/api/account/google`、`/google/register` | 以 Google 帳號登入，或填完資料註冊 |
 | `GET`、`PUT` | `/api/account` | 登入者自己的資料（`Authorization: Bearer`） |

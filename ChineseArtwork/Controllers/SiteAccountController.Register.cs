@@ -48,10 +48,7 @@ public partial class SiteAccountController
         if (account == null) return problem!;
         if (account is Member { MemVerificationStatus: not 1 } member)
         {
-            if (!limiter.TryTake("verify:" + member.MemId, 10, TimeSpan.FromMinutes(EmailVerification.Minutes)))
-                return Fail(StatusCodes.Status429TooManyRequests, $"輸入錯誤太多次，請 {EmailVerification.Minutes} 分鐘後再試");
-            if (verification.IsExpired(member)) return Fail(StatusCodes.Status400BadRequest, "驗證碼已經過期，請重新寄送");
-            if (!verification.Matches(member, request.Code)) return Fail(StatusCodes.Status400BadRequest, "驗證碼不正確");
+            if (CheckCode(member, request.Code) is { } wrong) return wrong;
             member.MemVerificationStatus = 1;
             member.MemVerificationCode = null;
             await context.SaveChangesAsync();
@@ -117,6 +114,15 @@ public partial class SiteAccountController
     }
 
     // ---- 共用 ----
+
+    /// <returns>驗證碼不能用的原因；正確時為 null</returns>
+    private ObjectResult? CheckCode(Member member, string code)
+    {
+        if (!limiter.TryTake("verify:" + member.MemId, 10, TimeSpan.FromMinutes(EmailVerification.Minutes)))
+            return Fail(StatusCodes.Status429TooManyRequests, $"輸入錯誤太多次，請 {EmailVerification.Minutes} 分鐘後再試");
+        if (verification.IsExpired(member)) return Fail(StatusCodes.Status400BadRequest, "驗證碼已經過期，請重新寄送");
+        return verification.Matches(member, code) ? null : Fail(StatusCodes.Status400BadRequest, "驗證碼不正確");
+    }
 
     private const string AccountTaken = "這個帳號已經有人使用";
     private const string GoogleExpired = "Google 登入已經逾時，請再試一次";

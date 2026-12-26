@@ -30,8 +30,7 @@ namespace ChineseArtwork.Services
             Address = string.IsNullOrWhiteSpace(Address) ? null : Address.Trim();
             var today = DateOnly.FromDateTime(DateTime.Now);
             if (Account == null || !AccountPattern().IsMatch(Account)) return "帳號請用 4 到 30 個英文、數字、底線或小數點";
-            if (Password == null || Password.Length < MinPassword) return $"密碼至少 {MinPassword} 個字";
-            if (Password.Length > 100) return "密碼最多 100 個字";
+            if (FindPasswordProblem(Password) is { } problem) return problem;
             if (string.IsNullOrEmpty(Name)) return "請輸入姓名";
             if (Name.Length > 45) return "姓名最多 45 個字";
             if (Gender is not ("m" or "f")) return "請選擇性別";
@@ -42,6 +41,11 @@ namespace ChineseArtwork.Services
             if (Address?.Length > 100) return "地址最多 100 個字";
             return null;
         }
+
+        public static string? FindPasswordProblem(string? password) =>
+            password == null || password.Length < MinPassword ? $"密碼至少 {MinPassword} 個字"
+            : password.Length > 100 ? "密碼最多 100 個字"
+            : null;
 
         public Member ToMember(string passwordHash) => new()
         {

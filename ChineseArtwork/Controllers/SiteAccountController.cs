@@ -37,11 +37,13 @@ public partial class SiteAccountController(
 
     private OkObjectResult SignedIn(ISiteAccount account) => Ok(new { Token = tokens.Issue(account), Profile = ProfileOf(account) });
 
+    private static string LoginKey(string account) => "login:" + account.ToLowerInvariant();
+
     /// <summary>以帳號密碼找出沒有停用的帳號；會員可能還沒驗證信箱</summary>
     private async Task<(ISiteAccount? Account, IActionResult? Problem)> FindAsync(LoginRequest request)
     {
         var name = request.Account.Trim();
-        var key = "login:" + name.ToLowerInvariant();
+        var key = LoginKey(name);
         if (!limiter.TryTake(key, MaxFailures, FailureWindow)) return (null, Fail(StatusCodes.Status429TooManyRequests, "輸入錯誤太多次，請 10 分鐘後再試"));
 
         ISiteAccount?[] candidates =
@@ -78,6 +80,8 @@ public partial class SiteAccountController(
         }
         if (me is Member member && await context.Members.AnyAsync(m => m.MemEmail == request.Email && m.MemId != member.MemId))
             return Fail(StatusCodes.Status409Conflict, "這個電子郵件已經有人使用");
+        if (me is Member { MemVerificationCode: not null } changed && changed.MemEmail != request.Email)
+            changed.MemVerificationCode = null; // 重設密碼的驗證碼寄到舊信箱，換了信箱就作廢
         me.Email = request.Email;
         await context.SaveChangesAsync();
         return Ok(ProfileOf(me));
