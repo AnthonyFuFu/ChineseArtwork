@@ -33,6 +33,8 @@ public partial class ChineseArtworkContext : DbContext
 
     public virtual DbSet<ChatRoom> ChatRooms { get; set; }
 
+    public virtual DbSet<Couplet> Couplets { get; set; }
+
     public virtual DbSet<Dictionary> Dictionaries { get; set; }
 
     public virtual DbSet<DictionaryPic> DictionaryPics { get; set; }
@@ -52,6 +54,8 @@ public partial class ChineseArtworkContext : DbContext
     public virtual DbSet<Member> Members { get; set; }
 
     public virtual DbSet<Message> Messages { get; set; }
+
+    public virtual DbSet<MonthAlias> MonthAliases { get; set; }
 
     public virtual DbSet<News> News { get; set; }
 
@@ -398,6 +402,50 @@ public partial class ChineseArtworkContext : DbContext
                 .HasMaxLength(300)
                 .IsUnicode(false)
                 .HasColumnName("ROOM_URL");
+        });
+
+        modelBuilder.Entity<Couplet>(entity =>
+        {
+            entity.HasKey(e => e.CoupletId);
+
+            entity.ToTable("couplet");
+
+            entity.Property(e => e.CoupletId).HasColumnName("COUPLET_ID");
+            entity.Property(e => e.CoupletBanner)
+                .HasMaxLength(20)
+                .HasColumnName("COUPLET_BANNER");
+            entity.Property(e => e.CoupletCreateBy)
+                .HasMaxLength(100)
+                .HasColumnName("COUPLET_CREATE_BY");
+            entity.Property(e => e.CoupletCreateDate)
+                .HasDefaultValueSql("(sysdatetime())")
+                .HasColumnType("datetime")
+                .HasColumnName("COUPLET_CREATE_DATE");
+            entity.Property(e => e.CoupletLower)
+                .HasMaxLength(50)
+                .HasColumnName("COUPLET_LOWER");
+            entity.Property(e => e.CoupletNote)
+                .HasMaxLength(200)
+                .HasColumnName("COUPLET_NOTE");
+            entity.Property(e => e.CoupletSource)
+                .HasMaxLength(50)
+                .HasColumnName("COUPLET_SOURCE");
+            entity.Property(e => e.CoupletStatus)
+                .HasDefaultValue(1)
+                .HasColumnName("COUPLET_STATUS");
+            entity.Property(e => e.CoupletType)
+                .HasMaxLength(20)
+                .HasColumnName("COUPLET_TYPE");
+            entity.Property(e => e.CoupletUpdateBy)
+                .HasMaxLength(100)
+                .HasColumnName("COUPLET_UPDATE_BY");
+            entity.Property(e => e.CoupletUpdateDate)
+                .HasDefaultValueSql("(sysdatetime())")
+                .HasColumnType("datetime")
+                .HasColumnName("COUPLET_UPDATE_DATE");
+            entity.Property(e => e.CoupletUpper)
+                .HasMaxLength(50)
+                .HasColumnName("COUPLET_UPPER");
         });
 
         modelBuilder.Entity<Dictionary>(entity =>
@@ -811,6 +859,34 @@ public partial class ChineseArtworkContext : DbContext
                 .HasForeignKey(d => d.RoomId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("message_chat_room_fk");
+        });
+
+        modelBuilder.Entity<MonthAlias>(entity =>
+        {
+            entity.HasKey(e => e.AliasId);
+
+            entity.ToTable("month_alias");
+
+            entity.HasIndex(e => new { e.AliasType, e.AliasTarget, e.AliasName }, "UQ_MONTH_ALIAS").IsUnique();
+
+            entity.Property(e => e.AliasId).HasColumnName("ALIAS_ID");
+            entity.Property(e => e.AliasDay).HasColumnName("ALIAS_DAY");
+            entity.Property(e => e.AliasMonth).HasColumnName("ALIAS_MONTH");
+            entity.Property(e => e.AliasName)
+                .HasMaxLength(20)
+                .HasColumnName("ALIAS_NAME");
+            entity.Property(e => e.AliasNote)
+                .HasMaxLength(200)
+                .HasColumnName("ALIAS_NOTE");
+            entity.Property(e => e.AliasStatus)
+                .HasDefaultValue(1)
+                .HasColumnName("ALIAS_STATUS");
+            entity.Property(e => e.AliasTarget)
+                .HasMaxLength(20)
+                .HasColumnName("ALIAS_TARGET");
+            entity.Property(e => e.AliasType)
+                .HasMaxLength(10)
+                .HasColumnName("ALIAS_TYPE");
         });
 
         modelBuilder.Entity<News>(entity =>

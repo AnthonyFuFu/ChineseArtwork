@@ -22,14 +22,13 @@
             <span><b>@Site.Name</b><small>後台管理</small></span>
         </a>
         <nav aria-label="主選單">
-            @foreach (var (heading, items) in Permissions.Menu)
+            @foreach (var (permission, pages) in Permissions.Menu.Where(m => m.Permission == null || User.IsInRole(m.Permission)))
             {
-                var allowed = items.Where(i => i.Permission == null || User.IsInRole(i.Permission)).ToList();
-                @if (heading != "" && allowed.Count > 0)
+                @if (permission != null)
                 {
-                    <p class="nav-heading">@heading</p>
+                    <p class="nav-heading">@permission</p>
                 }
-                @foreach (var (controller, label, _) in allowed)
+                @foreach (var (controller, label) in pages)
                 {
                     <a class="nav-link" href="~/Admin/@controller" aria-current="@(controller == current ? "page" : null)">@label</a>
                 }

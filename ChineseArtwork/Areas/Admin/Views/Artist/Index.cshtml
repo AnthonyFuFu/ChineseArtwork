@@ -28,7 +28,7 @@
                         }
                         else
                         {
-                            @string.Join("、", item.Authorities.OrderBy(a => a.FuncId).Select(a => Permissions.PagesOf(a.Func.FuncName)))
+                            @string.Join("、", item.Authorities.OrderBy(a => a.FuncId).Select(a => a.Func.FuncName))
                         }
                     </td>
                     <td><span class="status" data-on="@item.ArtStatus">@Options.Enabled.Label(item.ArtStatus)</span></td>

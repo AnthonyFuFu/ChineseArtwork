@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Authorize(Roles = Permissions.Members)]
+    [Authorize(Roles = Permissions.People)]
     public class MemberController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

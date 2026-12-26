@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>首頁輪播；對應的消息上架時才會顯示</summary>
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Content)]
     public class BannerController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>詩詞作者</summary>
-    [Authorize(Roles = Permissions.Poetry)]
+    [Authorize(Roles = Permissions.Library)]
     public class AuthorController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

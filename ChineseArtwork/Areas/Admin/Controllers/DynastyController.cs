@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Authorize(Roles = Permissions.Poetry)]
+    [Authorize(Roles = Permissions.Others)]
     public class DynastyController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

@@ -236,6 +236,7 @@ fieldset { margin: 0; }
 legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font: 700 1.15rem/1.35 var(--serif); }
 .permission, fieldset .error { clear: both; }
 .permission { display: flex; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.permission small { display: block; color: var(--ink-2); }
 .links + .button { margin-top: 16px; }
 
 .banners { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }

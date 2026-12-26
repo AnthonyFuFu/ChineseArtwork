@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Pages.Categories
 {
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Administration)]
     public class DetailsModel(ChineseArtworkContext context) : PageModel
     {
         public Category Category { get; private set; } = null!;

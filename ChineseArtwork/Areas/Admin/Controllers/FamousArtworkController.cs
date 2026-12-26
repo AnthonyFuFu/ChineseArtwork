@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>名作：前台「藝術品」頁的內容</summary>
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Content)]
     public class FamousArtworkController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]

@@ -1,0 +1,25 @@
+@model MonthAlias
+@{
+    var isNew = Model.AliasId == 0;
+    ViewData["Title"] = isNew ? "新增雅稱" : Model.AliasName;
+    ViewData["Back"] = "月份雅稱";
+}
+<form method="post" class="card narrow-form">
+    <div class="field-row">
+        <field for="AliasName" label="雅稱" />
+        <field for="AliasType" label="類別" items="Options.AliasType" />
+    </div>
+    <div class="field-row">
+        <field for="AliasMonth" label="農曆月份" items="Options.Months" empty="不指定" hint="月份、紀日與節氣必填" />
+        <field for="AliasDay" label="農曆日" type="number" hint="只有紀日要填，1 到 30" />
+    </div>
+    <div class="field">
+        <label for="AliasTarget">所指時間</label>
+        <input asp-for="AliasTarget" maxlength="20" aria-describedby="AliasTarget-hint" />
+        <p class="hint" id="AliasTarget-hint">季節與其他必填，例如「春季」「每月初一」；另外三類會依月日自動填入</p>
+        <p class="error">@Html.ValidationMessage("AliasTarget")</p>
+    </div>
+    <field for="AliasNote" label="備註" type="textarea" rows="3" />
+    <field for="AliasStatus" label="狀態" items="Options.Enabled" />
+    <partial name="_FormActions" model="@(isNew ? null : $"「{Model.AliasName}」（{Model.AliasTarget}）會從清單移除。")" />
+</form>

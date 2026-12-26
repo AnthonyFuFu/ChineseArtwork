@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>書體（字典的字形）與風格（作品）</summary>
-    [Authorize(Roles = Permissions.Dictionary)]
+    [Authorize(Roles = Permissions.Library)]
     public class StyleController(ChineseArtworkContext context) : AdminController(context)
     {
         [HttpGet]

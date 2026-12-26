@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Pages.Categories
 {
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Administration)]
     public class CreateModel(ChineseArtworkContext context) : PageModel
     {
         /// <summary>送出表單時自動填入，驗證結果在 ModelState</summary>

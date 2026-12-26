@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Content)]
     public class FamousArtistController(ChineseArtworkContext context, IImageService images) : AdminController(context)
     {
         [HttpGet]

@@ -1,3 +1,4 @@
+using ChineseArtwork.Utils;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ChineseArtwork.Areas.Admin.ViewModels
@@ -11,6 +12,8 @@ namespace ChineseArtwork.Areas.Admin.ViewModels
         public static readonly SelectListItem[] Period = [new("古代", "ancient"), new("近現代", "modern"), new("當代", "contemporary")];
         public static readonly SelectListItem[] NewsType = [new("消息", "news"), new("活動", "event"), new("展覽", "exhibition"), new("更新", "update")];
         public static readonly SelectListItem[] Alignment = [new("靠左", "left"), new("置中", "center"), new("靠右", "right")];
+        public static readonly SelectListItem[] AliasType = [new("月份", "月份"), new("季節", "季節"), new("紀日", "紀日"), new("節氣", "節氣"), new("其他", "其他")];
+        public static readonly SelectListItem[] Months = [.. Enumerable.Range(1, 12).Select(m => new SelectListItem(LunarDate.Month(m), m.ToString()))];
 
         public static string Label(this SelectListItem[] options, object? value) =>
             options.FirstOrDefault(o => string.Equals(o.Value, value?.ToString(), StringComparison.OrdinalIgnoreCase))?.Text ?? "—";

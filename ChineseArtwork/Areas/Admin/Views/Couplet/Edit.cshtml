@@ -1,0 +1,52 @@
+@model Couplet
+@{
+    var isNew = Model.CoupletId == 0;
+    ViewData["Title"] = isNew ? "新增春聯" : Model.CoupletUpper;
+    ViewData["Back"] = "春聯";
+    var missing = (List<string>)ViewBag.MissingCharacters;
+}
+<div class="editor wide-left">
+    <form method="post" class="card">
+        <div class="field-row">
+            <field for="CoupletUpper" label="上聯" hint="七個字；橫批與四字吉語也填這裡，四個字" />
+            <field for="CoupletLower" label="下聯" hint="七個字；橫批與四字吉語留空" />
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="CoupletType">類別<span class="required" title="必填">*</span></label>
+                <input asp-for="CoupletType" list="types" maxlength="20" required />
+                <datalist id="types">
+                    @foreach (var type in (List<string>)ViewBag.Types)
+                    {
+                        <option value="@type"></option>
+                    }
+                </datalist>
+                <p class="error">@Html.ValidationMessage("CoupletType")</p>
+            </div>
+            <field for="CoupletBanner" label="搭配的橫批" hint="選填，四個或七個字" />
+        </div>
+        <field for="CoupletNote" label="備註" type="textarea" rows="3" hint="典故、出處或可以替換的字，會顯示在網站與 App" />
+        <div class="field-row">
+            <field for="CoupletSource" label="資料來源" />
+            <field for="CoupletStatus" label="狀態" items="Options.Published" />
+        </div>
+        <partial name="_FormActions" model="@(isNew ? null : $"「{Model.CoupletUpper}」會從網站與 App 移除。")" />
+    </form>
+    <aside>
+        @if (!isNew)
+        {
+            <section class="card">
+                <h2>用字檢查</h2>
+                @if (missing.Count == 0)
+                {
+                    <p>這副春聯的字，字典都收錄了。</p>
+                }
+                else
+                {
+                    <p>字典還沒有這 @missing.Count 個字，點一下就能新增：</p>
+                    <partial name="_AddWords" model="missing" />
+                }
+            </section>
+        }
+    </aside>
+</div>

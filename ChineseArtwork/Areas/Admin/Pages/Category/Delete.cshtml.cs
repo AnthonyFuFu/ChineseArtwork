@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Pages.Categories
 {
     /// <summary>先用 GET 顯示確認畫面，按下刪除才以 POST 執行</summary>
-    [Authorize(Roles = Permissions.Artworks)]
+    [Authorize(Roles = Permissions.Administration)]
     public class DeleteModel(ChineseArtworkContext context) : PageModel
     {
         public Category Category { get; private set; } = null!;

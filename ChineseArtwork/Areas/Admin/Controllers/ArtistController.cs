@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     /// <summary>後台帳號與各帳號的權限</summary>
-    [Authorize(Roles = Permissions.Accounts)]
+    [Authorize(Roles = Permissions.Administration)]
     public class ArtistController(ChineseArtworkContext context, IPasswordService passwords) : AdminController(context)
     {
         private const int MinPassword = 10;
@@ -41,7 +41,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             if (id == null) fields.Add("ArtAccount"); // 帳號建立後不能修改
             await BindAsync(entity, [.. fields]);
 
-            var functions = await Db.Functions.Where(f => f.FuncStatus == 1).ToListAsync();
+            var functions = await Db.Functions.Where(f => f.FuncLayer == Permissions.Layer && f.FuncStatus == 1).ToListAsync();
             if (string.IsNullOrEmpty(password))
             {
                 if (id == null) ModelState.AddModelError("password", "必填");
@@ -53,8 +53,8 @@ namespace ChineseArtwork.Areas.Admin.Controllers
                 ModelState.AddModelError("ArtName", "已經有同名的帳號，貢獻會算在一起，請換一個名字");
             // 不能把自己鎖在外面，也因此永遠會有人能管理帳號
             if (User.FindFirstValue(ClaimTypes.NameIdentifier) == id?.ToString() &&
-                (entity.ArtStatus != 1 || !functions.Any(f => f.FuncName == Permissions.Accounts && permissions.Contains(f.FuncId))))
-                ModelState.AddModelError("permissions", "不能停用自己，也不能拿掉自己的「後台帳號」權限");
+                (entity.ArtStatus != 1 || !functions.Any(f => f.FuncName == Permissions.Administration && permissions.Contains(f.FuncId))))
+                ModelState.AddModelError("permissions", "不能停用自己，也不能拿掉自己的「功能管理」權限");
             if (!ModelState.IsValid) return await EditViewAsync(entity, permissions);
 
             if (!string.IsNullOrEmpty(password)) entity.ArtPassword = passwords.HashPassword(password);
@@ -77,7 +77,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         private async Task<IActionResult> EditViewAsync(Artist entity, List<int> granted)
         {
             ViewBag.Granted = granted;
-            ViewBag.Functions = await Db.Functions.AsNoTracking().Where(f => f.FuncStatus == 1).OrderBy(f => f.FuncId).ToListAsync();
+            ViewBag.Functions = await Db.Functions.AsNoTracking().Where(f => f.FuncLayer == Permissions.Layer && f.FuncStatus == 1).OrderBy(f => f.FuncId).ToListAsync();
             return View("Edit", entity);
         }
     }
