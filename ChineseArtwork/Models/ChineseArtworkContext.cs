@@ -33,6 +33,8 @@ public partial class ChineseArtworkContext : DbContext
 
     public virtual DbSet<ChatRoom> ChatRooms { get; set; }
 
+    public virtual DbSet<Feedback> Feedbacks { get; set; }
+
     public virtual DbSet<Couplet> Couplets { get; set; }
 
     public virtual DbSet<Dictionary> Dictionaries { get; set; }
@@ -149,6 +151,7 @@ public partial class ChineseArtworkContext : DbContext
             entity.Property(e => e.ArtStatus)
                 .HasDefaultValue(1)
                 .HasColumnName("ART_STATUS");
+            entity.Property(e => e.ArtIsPublic).HasColumnName("ART_IS_PUBLIC");
         });
 
         modelBuilder.Entity<Artwork>(entity =>
@@ -418,6 +421,21 @@ public partial class ChineseArtworkContext : DbContext
                 .HasMaxLength(300)
                 .IsUnicode(false)
                 .HasColumnName("ROOM_URL");
+            entity.Property(e => e.ArtId).HasColumnName("ART_ID");
+            entity.Property(e => e.MemId).HasColumnName("MEM_ID");
+            entity.Property(e => e.RoomArtRead).HasColumnName("ROOM_ART_READ");
+            entity.Property(e => e.RoomMemRead).HasColumnName("ROOM_MEM_READ");
+
+            entity.HasIndex(e => new { e.ArtId, e.MemId }, "UQ_CHAT_ROOM_PAIR").IsUnique()
+                .HasFilter("([ART_ID] IS NOT NULL AND [MEM_ID] IS NOT NULL)");
+
+            entity.HasOne(d => d.Art).WithMany(p => p.ChatRooms)
+                .HasForeignKey(d => d.ArtId)
+                .HasConstraintName("chat_room_artist_fk");
+
+            entity.HasOne(d => d.Mem).WithMany(p => p.ChatRooms)
+                .HasForeignKey(d => d.MemId)
+                .HasConstraintName("chat_room_member_fk");
         });
 
         modelBuilder.Entity<Couplet>(entity =>
@@ -852,6 +870,46 @@ public partial class ChineseArtworkContext : DbContext
             entity.Property(e => e.MemVerificationStatus).HasColumnName("MEM_VERIFICATION_STATUS");
         });
 
+        modelBuilder.Entity<Feedback>(entity =>
+        {
+            entity.HasKey(e => e.FbId);
+
+            entity.ToTable("feedback");
+
+            entity.Property(e => e.FbId).HasColumnName("FB_ID");
+            entity.Property(e => e.FbType)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("FB_TYPE");
+            entity.Property(e => e.FbContent)
+                .HasMaxLength(2000)
+                .HasColumnName("FB_CONTENT");
+            entity.Property(e => e.FbEmail)
+                .HasMaxLength(100)
+                .HasColumnName("FB_EMAIL");
+            entity.Property(e => e.FbSource)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("FB_SOURCE");
+            entity.Property(e => e.FbAccount)
+                .HasMaxLength(60)
+                .HasColumnName("FB_ACCOUNT");
+            entity.Property(e => e.FbStatus).HasColumnName("FB_STATUS");
+            entity.Property(e => e.FbNote)
+                .HasMaxLength(500)
+                .HasColumnName("FB_NOTE");
+            entity.Property(e => e.FbCreateDate)
+                .HasPrecision(3)
+                .HasDefaultValueSql("(sysdatetime())")
+                .HasColumnName("FB_CREATE_DATE");
+            entity.Property(e => e.FbUpdateBy)
+                .HasMaxLength(100)
+                .HasColumnName("FB_UPDATE_BY");
+            entity.Property(e => e.FbUpdateDate)
+                .HasPrecision(3)
+                .HasColumnName("FB_UPDATE_DATE");
+        });
+
         modelBuilder.Entity<Message>(entity =>
         {
             entity.HasKey(e => e.MsgId).HasName("PK__message__825DA51C24C10638");
@@ -876,6 +934,13 @@ public partial class ChineseArtworkContext : DbContext
                 .HasDefaultValueSql("(sysdatetime())")
                 .HasColumnName("MSG_TIME");
             entity.Property(e => e.RoomId).HasColumnName("ROOM_ID");
+            entity.Property(e => e.AwId).HasColumnName("AW_ID");
+
+            entity.HasIndex(e => new { e.RoomId, e.MsgId }, "idx_message_room_id");
+
+            entity.HasOne(d => d.Aw).WithMany()
+                .HasForeignKey(d => d.AwId)
+                .HasConstraintName("message_artwork_fk");
 
             entity.HasOne(d => d.Art).WithMany(p => p.Messages)
                 .HasForeignKey(d => d.ArtId)

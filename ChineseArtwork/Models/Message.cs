@@ -23,6 +23,11 @@ public partial class Message
 
     public string? MsgImage { get; set; }
 
+    /// <summary>詢問的作品；一般訊息為 null</summary>
+    public int? AwId { get; set; }
+
+    public virtual Artwork? Aw { get; set; }
+
     public virtual Artist Art { get; set; } = null!;
 
     public virtual Member Mem { get; set; } = null!;

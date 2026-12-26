@@ -12,7 +12,7 @@ public partial class ChineseArtworkContext
     {
         foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetProperties()))
         {
-            if (property.Name.EndsWith("Status")) property.ValueGenerated = ValueGenerated.Never;
+            if (property.Name.EndsWith("Status") || property.Name == nameof(Artwork.AwIsForSale)) property.ValueGenerated = ValueGenerated.Never;
         }
     }
 }

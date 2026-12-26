@@ -36,6 +36,7 @@ namespace ChineseArtwork.Areas.Admin.TagHelpers
             var attributes = new Dictionary<string, object?>();
             if (isRequired) attributes["required"] = "required";
             if (column?.GetMaxLength() is { } max && Items == null) attributes["maxlength"] = max;
+            if (column?.ClrType == typeof(decimal)) attributes["step"] = "any"; // 金額可以有小數
             if (Placeholder != null) attributes["placeholder"] = Placeholder;
             if (Hint != null) attributes["aria-describedby"] = name + "-hint";
 

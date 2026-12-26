@@ -1,0 +1,31 @@
+@model Paged<Feedback>
+@{
+    ViewData["Title"] = "意見回報";
+    ViewData["Lead"] = "網站與 App 的使用者寄給管理員的問題與建議，還沒處理的在前。";
+}
+<form class="filters card" method="get">
+    <partial name="_Search" model='"內容、信箱或帳號"' />
+    <partial name="_Filter" model='("type", "類型", (IEnumerable<SelectListItem>)Options.FeedbackType)' />
+    <partial name="_Filter" model='("status", "狀態", (IEnumerable<SelectListItem>)Options.Handled)' />
+    <div class="filter-actions"><button type="submit" class="button">查詢</button><a class="button button-quiet" asp-action="Index">清除</a></div>
+</form>
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>內容</th><th>類型</th><th>來源</th><th>帳號</th><th>時間</th><th>狀態</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <th scope="row" class="excerpt"><a class="title" asp-action="Edit" asp-route-id="@item.FbId">@item.FbContent</a></th>
+                    <td>@Options.FeedbackType.Label(item.FbType)</td>
+                    <td>@Options.Source.Label(item.FbSource)</td>
+                    <td>@(item.FbAccount ?? "未登入")</td>
+                    <td>@item.FbCreateDate?.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><span class="status" data-on="@item.FbStatus">@Options.Handled.Label(item.FbStatus)</span></td>
+                    <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@item.FbId">查看</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="Model" />

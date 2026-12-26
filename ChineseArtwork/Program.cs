@@ -54,6 +54,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SiteTokens>();
 builder.Services.AddSingleton<AttemptLimiter>();
 builder.Services.AddSingleton<Mailer>();
+builder.Services.AddSingleton<ChatNotifier>();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<GoogleSignIn>();
 builder.Services.AddScoped<EmailVerification>();

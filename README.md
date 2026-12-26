@@ -47,7 +47,9 @@
 | 📰 | **最新消息 / 首頁輪播** | 前台首頁與消息頁的內容，可上架、下架 |
 | 👥 | **社團 / 會員** | 名稱、聯絡方式與狀態；社團成員的職務、入會日期與有效期限 |
 | 🔑 | **後台帳號** | 新增帳號、重設密碼，並勾選每個帳號的權限（與選單的五個分組相同） |
-| 🧑‍🎨 | **我的帳號** | 個人資料、四種印章、自己的貢獻數與變更密碼 |
+| 🧑‍🎨 | **我的帳號** | 個人資料、四種印章、自己的貢獻數與變更密碼；「駐站藝術家」設為公開後，會員才能在前台看到並傳訊息 |
+| 🖼️ | **我的作品** | 每位藝術家管理自己展示在前台的作品：多張圖片、價格與是否販售 |
+| ✉️ | **意見回報** | 網站與 App 使用者寫給管理員的問題與建議，可標示處理狀態 |
 
 所有頁面都要登入才能使用，並依權限顯示選單。還有關聯資料的項目（例如仍有詩詞的作者）不能刪除；刪除圖片只移除資料，圖檔會留在伺服器上。
 
@@ -84,6 +86,11 @@
 | `POST` | `/api/account/google`、`/google/register` | 以 Google 帳號登入，或填完資料註冊 |
 | `GET`、`PUT` | `/api/account` | 登入者自己的資料（`Authorization: Bearer`） |
 | `PUT`、`DELETE` | `/api/account/images/{avatar,opening,corner,studio,name}` | 頭像、引首章、壓角章、落款章、姓名章 |
+| `GET` | `/api/resident-artist` | 公開的駐站藝術家與作品、價格 |
+| `GET` | `/api/chat/rooms` | 登入者的對話清單與未讀數 |
+| `GET`、`POST` | `/api/chat/rooms/{id}/messages` | 讀取（同時標示已讀，`after` / `before` 分段）與回覆訊息 |
+| `POST` | `/api/chat/artists/{id}/messages` | 會員傳訊息給駐站藝術家，可附上要詢問的作品；第一次會建立對話 |
+| `POST` | `/api/feedback` | 寄給管理員的意見回報，不用登入 |
 | `GET` | `/api/month-alias` | 月份、節氣、每一天與季節的雅稱，依所指的時間分組 |
 
 ## 🛠 技術棧
@@ -112,7 +119,7 @@
 | 詩詞 | `Dynasty` 朝代、`Author` 作者、`Poetry` 詩詞 |
 | 春聯與時令 | `Couplet` 春聯、`MonthAlias` 月份雅稱 |
 | 使用者 | `Artist` 藝術家（後台帳號）、`Authority` / `Function` 權限、`Member` 會員、`GroupInfo` / `Association` 社團 |
-| 互動 | `News` 消息、`Banner` 輪播、`ChatRoom` / `Message` 聊天 |
+| 互動 | `News` 消息、`Banner` 輪播、`ChatRoom` / `Message` 會員與藝術家的對話、`Feedback` 意見回報 |
 
 完整建表語法：[`ChineseArtworkSQL.sql`](ChineseArtwork/ChineseArtworkSQL.sql)
 

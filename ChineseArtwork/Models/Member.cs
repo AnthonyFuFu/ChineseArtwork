@@ -50,5 +50,7 @@ public partial class Member
 
     public string? MemGoogleUid { get; set; }
 
+    public virtual ICollection<ChatRoom> ChatRooms { get; set; } = new List<ChatRoom>();
+
     public virtual ICollection<Message> Messages { get; set; } = new List<Message>();
 }

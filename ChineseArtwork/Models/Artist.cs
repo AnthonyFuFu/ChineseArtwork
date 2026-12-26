@@ -47,11 +47,16 @@ public partial class Artist
 
     public int ArtStatus { get; set; }
 
+    /// <summary>1 時列在前台的駐站藝術家，會員可以聯絡；由本人決定</summary>
+    public int ArtIsPublic { get; set; }
+
     public virtual ICollection<Artwork> Artworks { get; set; } = new List<Artwork>();
 
     public virtual ICollection<Association> Associations { get; set; } = new List<Association>();
 
     public virtual ICollection<Authority> Authorities { get; set; } = new List<Authority>();
+
+    public virtual ICollection<ChatRoom> ChatRooms { get; set; } = new List<ChatRoom>();
 
     public virtual ICollection<Message> Messages { get; set; } = new List<Message>();
 }

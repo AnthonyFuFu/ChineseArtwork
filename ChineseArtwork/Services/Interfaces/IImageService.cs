@@ -16,6 +16,9 @@ namespace ChineseArtwork.Services.Interfaces
         /// </summary>
         Task<string> StoreResizedAsync(IFormFile file, string folder);
 
+        /// <summary>藝術家作品的照片：縮到長邊 1600、去掉拍攝資訊並轉成 JPEG，存到 /upload/images/{folder}/，回傳網址路徑</summary>
+        Task<string> StorePhotoAsync(IFormFile file, string folder);
+
         /// <summary>刪除 StoreResizedAsync 存的圖片；其他來源的路徑不動</summary>
         void DeleteResized(string? path, string folder);
 

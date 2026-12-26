@@ -3,6 +3,9 @@ using ChineseArtwork.Models;
 using ChineseArtwork.Utils;
 using ChineseArtwork.Services.Interfaces;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Processing;
 using System.Text.RegularExpressions;
 
@@ -16,6 +19,7 @@ namespace ChineseArtwork.Services.Implementations
         /// <summary>解壓縮後的上限（約 2500 萬像素），避免很小的檔案撐爆記憶體</summary>
         private const long MaxPixels = 25_000_000;
         private const int ResizedSide = 600;
+        private const int PhotoSide = 1600;
         private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
 
         private readonly IWebHostEnvironment _environment;
@@ -54,20 +58,27 @@ namespace ChineseArtwork.Services.Implementations
             return $"/upload/images/{folder}/{fileName}";
         }
 
-        public async Task<string> StoreResizedAsync(IFormFile file, string folder)
+        public Task<string> StoreResizedAsync(IFormFile file, string folder) =>
+            StoreCleanAsync(file, folder, ResizedSide, new PngEncoder(), "png");
+
+        public Task<string> StorePhotoAsync(IFormFile file, string folder) =>
+            StoreCleanAsync(file, folder, PhotoSide, new JpegEncoder { Quality = 86 }, "jpg");
+
+        private async Task<string> StoreCleanAsync(IFormFile file, string folder, int side, IImageEncoder encoder, string extension)
         {
             await using var stream = file.OpenReadStream();
             using var image = await Image.LoadAsync(stream);
             image.Mutate(context => context.AutoOrient());
-            if (Math.Max(image.Width, image.Height) > ResizedSide)
-                image.Mutate(context => context.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(ResizedSide) }));
+            if (Math.Max(image.Width, image.Height) > side)
+                image.Mutate(context => context.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(side) }));
             image.Metadata.ExifProfile = null; // 手機照片可能帶有拍攝地點
             image.Metadata.XmpProfile = null;
 
             var directory = Path.Combine(_environment.WebRootPath, "upload", "images", folder);
             Directory.CreateDirectory(directory);
-            var fileName = $"{Guid.NewGuid():N}.png";
-            await image.SaveAsPngAsync(Path.Combine(directory, fileName));
+            var fileName = $"{Guid.NewGuid():N}.{extension}";
+            if (extension == "jpg") image.Mutate(context => context.BackgroundColor(Color.White)); // JPEG 沒有透明
+            await image.SaveAsync(Path.Combine(directory, fileName), encoder);
             return $"/upload/images/{folder}/{fileName}";
         }
 

@@ -1,0 +1,47 @@
+@model Paged<Artwork>
+@{
+    ViewData["Title"] = "我的作品";
+    ViewData["Lead"] = "展示中的作品會列在網站與 App 的駐站藝術家頁，會員可以傳訊息詢問。";
+}
+@section Actions {
+    <a class="button button-primary" asp-action="Edit" asp-route-id="">新增作品</a>
+}
+@if (!(bool)ViewBag.IsPublic)
+{
+    <p class="notice">你還沒有公開為駐站藝術家，前台看不到這些作品。到 <a asp-controller="AboutMe" asp-action="Index" asp-route-id="">我的帳號</a> 把「駐站藝術家」改成公開。</p>
+}
+<form class="filters card" method="get">
+    <partial name="_Search" model='"作品或說明"' />
+    <partial name="_Filter" model='("sale", "販售", (IEnumerable<SelectListItem>)Options.Sale)' />
+    <partial name="_Filter" model='("status", "展示", (IEnumerable<SelectListItem>)Options.Published)' />
+    <div class="filter-actions"><button type="submit" class="button">查詢</button><a class="button button-quiet" asp-action="Index">清除</a></div>
+</form>
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>圖片</th><th>作品</th><th>分類</th><th class="number">價格</th><th>販售</th><th>展示</th><th><span class="sr-only">操作</span></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @if (item.ArtworkPics.FirstOrDefault()?.AwPicture is { } picture)
+                        {
+                            <img class="thumbnail" src="@picture" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="thumbnail empty-thumbnail">無圖</span>
+                        }
+                    </td>
+                    <th scope="row"><a class="title" asp-action="Edit" asp-route-id="@item.AwId">@item.AwTitle</a></th>
+                    <td>@item.Cat.CatName</td>
+                    <td class="number">@item.AwPrice.ToString("N0")</td>
+                    <td>@Options.Sale.Label(item.AwIsForSale)</td>
+                    <td><span class="status" data-on="@item.AwStatus">@Options.Published.Label(item.AwStatus)</span></td>
+                    <td class="row-action"><a class="button button-small" asp-action="Edit" asp-route-id="@item.AwId" aria-label="編輯 @item.AwTitle">編輯</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="Model" />

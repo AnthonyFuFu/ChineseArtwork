@@ -18,7 +18,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         public async Task<IActionResult> Save()
         {
             if (await FindMeAsync() is not { } me) return Challenge();
-            await BindAsync(me, "ArtPhone", "ArtEmail", "ArtGender", "ArtCourtesyName", "ArtPseudonymName", "ArtBirthday", "ArtDescription");
+            await BindAsync(me, "ArtPhone", "ArtEmail", "ArtGender", "ArtCourtesyName", "ArtPseudonymName", "ArtBirthday", "ArtDescription", "ArtIsPublic");
             me.ArtPicture = await StoreImageAsync(images, "artist", me.ArtPicture);
             me.ArtOpeningSeal = await StoreImageAsync(images, "seal", me.ArtOpeningSeal, "openingSeal");
             me.ArtCornerSeal = await StoreImageAsync(images, "seal", me.ArtCornerSeal, "cornerSeal");

@@ -193,6 +193,7 @@ tbody th { min-width: 6.5em; font-weight: 600; }
 .title:hover { color: var(--gold-text); text-decoration: underline; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
 .excerpt { max-width: 340px; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.feedback-content { margin-bottom: 24px; white-space: pre-line; overflow-wrap: anywhere; }
 .row-action { width: 1%; text-align: right; white-space: nowrap; }
 .status { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .status::before { content: ""; width: 7px; height: 7px; border: 1px solid #8f8674; border-radius: 50%; }

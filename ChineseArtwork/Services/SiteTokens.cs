@@ -9,6 +9,13 @@ using Microsoft.Extensions.Options;
 
 namespace ChineseArtwork.Services
 {
+    public static class SiteAuthentication
+    {
+        /// <summary>不強制登入的 API 用來取得目前的帳號；沒有登入時為 null</summary>
+        public static async Task<ISiteAccount?> AuthenticateSiteAsync(this HttpContext http, ChineseArtworkContext db) =>
+            await http.AuthenticateAsync(SiteTokens.Scheme) is { Succeeded: true, Principal: { } user } ? await SiteTokens.FindAsync(db, user) : null;
+    }
+
     /// <summary>前台登入的 Token：發出、以及從 Token 找回帳號。與後台的 Cookie 是分開的兩種驗證。</summary>
     public class SiteTokens(IOptionsMonitor<BearerTokenOptions> options)
     {

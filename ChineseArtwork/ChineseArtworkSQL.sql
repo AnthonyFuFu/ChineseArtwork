@@ -71,6 +71,7 @@ CREATE TABLE artist (
     ART_EMAIL VARCHAR(40) NOT NULL,                        -- 信箱
     ART_DESCRIPTION NVARCHAR(500),                         -- 藝術家介紹
     ART_STATUS INT NOT NULL DEFAULT 1,                     -- 狀態(0:停權 1:啟用)
+    ART_IS_PUBLIC INT NOT NULL DEFAULT 0,                  -- 列在前台的駐站藝術家(0:否 1:是，由本人決定)
     CONSTRAINT UQ_ART_ACCOUNT UNIQUE (ART_ACCOUNT)
 );
 INSERT INTO artist (
@@ -98,14 +99,22 @@ CREATE TABLE chat_room (
     ROOM_URL VARCHAR(300),                                 -- 聊天室URL
     ROOM_STATUS INT NOT NULL DEFAULT 1,                    -- 聊天室狀態
     ROOM_UPDATE_STATUS INT NOT NULL DEFAULT 1,             -- 聊天室已讀狀態
-    ROOM_LAST_UPDATE DATETIME2(3) DEFAULT SYSDATETIME(),   -- 建立時間
+    ROOM_LAST_UPDATE DATETIME2(3) DEFAULT SYSDATETIME(),   -- 最後一則訊息的時間
+    ART_ID INT,                                            -- 藝術家ID
+    MEM_ID INT,                                            -- 會員ID
+    ROOM_ART_READ INT NOT NULL DEFAULT 0,                  -- 藝術家讀到的最後一則 MSG_ID
+    ROOM_MEM_READ INT NOT NULL DEFAULT 0,                  -- 會員讀到的最後一則 MSG_ID
+    CONSTRAINT chat_room_artist_fk FOREIGN KEY (ART_ID) REFERENCES artist (ART_ID),
+    CONSTRAINT chat_room_member_fk FOREIGN KEY (MEM_ID) REFERENCES [member] (MEM_ID)
 );
 INSERT INTO chat_room (
     ROOM_URL,
     ROOM_STATUS,
-    ROOM_UPDATE_STATUS
+    ROOM_UPDATE_STATUS,
+    ART_ID,
+    MEM_ID
 ) VALUES
-    (N'chatRoomUrl',1,0);
+    (N'chatRoomUrl',1,0,1,1);
 -- 聊天紀錄 --
 CREATE TABLE [message] (
     MSG_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,         -- 聊天紀錄ID
@@ -117,6 +126,7 @@ CREATE TABLE [message] (
     MSG_DIRECTION INT NOT NULL,                            -- 發送方向(0:藝術家對會員 1:會員對藝術家)
     MSG_PICTURE NVARCHAR(300),                             -- 聊天圖片路徑
     MSG_IMAGE NVARCHAR(100),                               -- 聊天圖片名稱
+    AW_ID INT,                                             -- 詢問的作品ID（外鍵在 artwork 建立後加上）
     CONSTRAINT message_artist_fk FOREIGN KEY (ART_ID) REFERENCES artist (ART_ID),
     CONSTRAINT message_member_fk FOREIGN KEY (MEM_ID) REFERENCES [member] (MEM_ID),
     CONSTRAINT message_chat_room_fk FOREIGN KEY (ROOM_ID) REFERENCES chat_room(ROOM_ID)
@@ -284,6 +294,7 @@ INSERT INTO [function] (
 (N'名家',N'2',N'3',N'/Admin/FamousArtist',1,NULL),
 (N'社團',N'2',N'4',N'/Admin/Group',1,NULL),
 (N'會員',N'2',N'4',N'/Admin/Member',1,NULL),
+(N'意見回報',N'2',N'4',N'/Admin/Feedback',1,NULL),
 (N'朝代',N'2',N'5',N'/Admin/Dynasty',1,NULL),
 (N'春聯',N'2',N'5',N'/Admin/Couplet',1,NULL),
 (N'月份雅稱',N'2',N'5',N'/Admin/MonthAlias',1,NULL);
@@ -42359,7 +42370,30 @@ INSERT INTO month_alias (ALIAS_TYPE, ALIAS_MONTH, ALIAS_DAY, ALIAS_TARGET, ALIAS
 (N'其他', NULL, NULL, N'每月十六', N'既望', NULL),
 (N'其他', NULL, NULL, N'每月十六', N'望後', NULL),
 (N'其他', NULL, NULL, N'每月末日', N'晦日', NULL);
+-- 意見回報（前台寄給管理員）
+CREATE TABLE feedback (
+    FB_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,          -- 回報ID
+    FB_TYPE VARCHAR(20) NOT NULL,                          -- 類型(problem:問題 suggestion:建議 account:帳號 other:其他)
+    FB_CONTENT NVARCHAR(2000) NOT NULL,                    -- 內容
+    FB_EMAIL NVARCHAR(100),                                -- 希望收到回覆時留的信箱
+    FB_SOURCE VARCHAR(20) NOT NULL,                        -- 來源(web ios android)
+    FB_ACCOUNT NVARCHAR(60),                               -- 登入時送出的帳號
+    FB_STATUS INT NOT NULL DEFAULT 0,                      -- 狀態(0:還沒處理 1:已處理)
+    FB_NOTE NVARCHAR(500),                                 -- 管理員的處理紀錄
+    FB_CREATE_DATE DATETIME2(3) DEFAULT SYSDATETIME(),     -- 回報時間
+    FB_UPDATE_BY NVARCHAR(100),                            -- 處理的人
+    FB_UPDATE_DATE DATETIME2(3)                            -- 處理時間
+);
+-- 訊息詢問的作品
+ALTER TABLE [message] ADD CONSTRAINT message_artwork_fk FOREIGN KEY (AW_ID) REFERENCES artwork (AW_ID);
 -- 建立index
+-- 對話相關：同一位會員與藝術家只有一個聊天室
+GO
+SET QUOTED_IDENTIFIER ON; -- 有條件的索引需要這個設定，sqlcmd 預設是關閉的
+GO
+CREATE UNIQUE INDEX UQ_CHAT_ROOM_PAIR ON chat_room (ART_ID, MEM_ID) WHERE ART_ID IS NOT NULL AND MEM_ID IS NOT NULL;
+CREATE INDEX idx_message_room_id ON [message] (ROOM_ID, MSG_ID);
+CREATE INDEX idx_feedback_status ON feedback (FB_STATUS);
 -- artwork 表相關
 CREATE INDEX idx_artwork_artist_id ON artwork (ART_ID);
 CREATE INDEX idx_artwork_category_id ON artwork (CAT_ID);

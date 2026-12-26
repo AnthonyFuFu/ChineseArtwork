@@ -1,0 +1,54 @@
+@model Artwork
+@{
+    var isNew = Model.AwId == 0;
+    ViewData["Title"] = isNew ? "新增作品" : $"〈{Model.AwTitle}〉";
+    ViewData["Back"] = "我的作品";
+}
+<div class="editor wide-left @(isNew ? "single" : null)">
+    <form method="post" class="card">
+        <field for="AwTitle" label="作品名稱" />
+        <field for="AwDescription" label="說明或創作理念" type="textarea" rows="5" />
+        <div class="field-row">
+            <field for="CatId" label="分類" items="ViewBag.Categories" empty="請選擇" />
+            <field for="StyleId" label="風格" items="ViewBag.Styles" empty="請選擇" />
+        </div>
+        <div class="field-row">
+            <field for="AwDimension" label="尺寸" placeholder="例如 35×70 cm" />
+            <field for="AwCreated" label="創作日期" type="date" hint="前台只顯示年份" />
+        </div>
+        <div class="field-row">
+            <field for="AwPrice" label="價格（新臺幣）" type="number" hint="只有販售中的作品會公開價格" />
+            <field for="AwIsForSale" label="販售" items="Options.Sale" />
+            <field for="AwStatus" label="展示" items="Options.Published" />
+        </div>
+        <partial name="_FormActions" model="@(isNew ? null : $"〈{Model.AwTitle}〉會從網站與 App 移除；只想暫時隱藏可以改成下架。")" />
+    </form>
+    @if (!isNew)
+    {
+        <aside>
+            <form method="post" class="card" asp-action="AddPictures" asp-route-id="@Model.AwId" enctype="multipart/form-data">
+                <h2>上傳圖片</h2>
+                <div class="field">
+                    <label for="files">圖片</label>
+                    <input type="file" id="files" name="files" accept=".png,.jpg,.jpeg,.gif,.webp" multiple required />
+                    <p class="hint">第一張會當封面，每張 5 MB 以內，最多 10 張。照片裡的拍攝地點會自動移除</p>
+                </div>
+                <button type="submit" class="button">上傳</button>
+            </form>
+            <section class="card">
+                <h2>@Model.ArtworkPics.Count 張圖片</h2>
+                <ul class="pictures">
+                    @foreach (var picture in Model.ArtworkPics)
+                    {
+                        <li>
+                            <img src="@picture.AwPicture" alt="" loading="lazy" />
+                            <form method="post" asp-action="DeletePicture" asp-route-id="@picture.AwPicId">
+                                <button type="submit" class="remove" data-confirm="這張圖片會從作品移除。" aria-label="刪除這張圖片">×</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </aside>
+    }
+</div>

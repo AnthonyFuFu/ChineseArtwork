@@ -1,0 +1,30 @@
+@model Feedback
+@{
+    ViewData["Title"] = $"{Options.FeedbackType.Label(Model.FbType)}回報";
+    ViewData["Back"] = "意見回報";
+    ViewData["Lead"] = $"{Model.FbCreateDate:yyyy-MM-dd HH:mm}，來自{Options.Source.Label(Model.FbSource)}";
+}
+<div class="editor wide-left">
+    <section class="card">
+        <h2>內容</h2>
+        <p class="feedback-content">@Model.FbContent</p>
+        <h2>寄件人</h2>
+        <p>帳號：@(Model.FbAccount ?? "未登入")</p>
+        <p>
+            信箱：@if (Model.FbEmail != null)
+            {
+                <a href="mailto:@Model.FbEmail">@Model.FbEmail</a>
+            }
+            else
+            {
+                <text>沒有留</text>
+            }
+        </p>
+    </section>
+    <form method="post" class="card">
+        <h2>處理狀況</h2>
+        <field for="FbStatus" label="狀態" items="Options.Handled" />
+        <field for="FbNote" label="處理紀錄" type="textarea" rows="4" hint="只有後台看得到" />
+        <partial name="_FormActions" model='"這則回報會永久刪除。"' />
+    </form>
+</div>
