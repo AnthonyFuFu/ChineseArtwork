@@ -3,6 +3,8 @@ using ChineseArtwork.Models;
 using ChineseArtwork.Utils;
 using ChineseArtwork.Services.Interfaces;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Processing;
+using System.Text.RegularExpressions;
 
 namespace ChineseArtwork.Services.Implementations
 {
@@ -10,6 +12,10 @@ namespace ChineseArtwork.Services.Implementations
     public class ImageService : IImageService
     {
         private const long MaxBytes = 5 * 1024 * 1024;
+
+        /// <summary>解壓縮後的上限（約 2500 萬像素），避免很小的檔案撐爆記憶體</summary>
+        private const long MaxPixels = 25_000_000;
+        private const int ResizedSide = 600;
         private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
 
         private readonly IWebHostEnvironment _environment;
@@ -28,7 +34,9 @@ namespace ChineseArtwork.Services.Implementations
             try
             {
                 await using var stream = file.OpenReadStream();
-                return await Image.IdentifyAsync(stream) == null ? "檔案內容不是圖片" : null;
+                var info = await Image.IdentifyAsync(stream);
+                if (info == null) return "檔案內容不是圖片";
+                return (long)info.Width * info.Height > MaxPixels ? "圖片的尺寸太大，請先縮小" : null;
             }
             catch (ImageFormatException)
             {
@@ -44,6 +52,29 @@ namespace ChineseArtwork.Services.Implementations
             await using var stream = new FileStream(Path.Combine(directory, fileName), FileMode.CreateNew);
             await file.CopyToAsync(stream);
             return $"/upload/images/{folder}/{fileName}";
+        }
+
+        public async Task<string> StoreResizedAsync(IFormFile file, string folder)
+        {
+            await using var stream = file.OpenReadStream();
+            using var image = await Image.LoadAsync(stream);
+            image.Mutate(context => context.AutoOrient());
+            if (Math.Max(image.Width, image.Height) > ResizedSide)
+                image.Mutate(context => context.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(ResizedSide) }));
+            image.Metadata.ExifProfile = null; // 手機照片可能帶有拍攝地點
+            image.Metadata.XmpProfile = null;
+
+            var directory = Path.Combine(_environment.WebRootPath, "upload", "images", folder);
+            Directory.CreateDirectory(directory);
+            var fileName = $"{Guid.NewGuid():N}.png";
+            await image.SaveAsPngAsync(Path.Combine(directory, fileName));
+            return $"/upload/images/{folder}/{fileName}";
+        }
+
+        public void DeleteResized(string? path, string folder)
+        {
+            if (path == null || !Regex.IsMatch(path, $@"\A/upload/images/{folder}/[0-9a-f]{{32}}\.png\z")) return;
+            File.Delete(Path.Combine(_environment.WebRootPath, path.TrimStart('/')));
         }
 
         public async Task<ImageResponseModel> SaveImageAsync(ImageUploadRequest request)

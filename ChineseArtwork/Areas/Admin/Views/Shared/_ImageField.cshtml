@@ -1,15 +1,17 @@
 @model string
 @{
-    // 目前的圖片與更換按鈕；對應 AdminController.StoreImageAsync
+    // 目前的圖片與更換按鈕；對應 AdminController.StoreImageAsync。一頁有多張圖片時，以 Name、Label、Hint 區分
+    var name = ViewData["Name"] as string ?? "image";
+    var label = ViewData["Label"] as string ?? "圖片";
 }
 <div class="field image-field">
-    <label for="image">圖片</label>
-    <img class="preview" src="@Model" alt="目前的圖片" hidden="@string.IsNullOrEmpty(Model)" />
-    <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" data-preview />
-    <p class="hint">JPG、PNG、GIF 或 WebP，5 MB 以內</p>
+    <label for="@name">@label</label>
+    <img class="preview" src="@Model" alt="目前的@(label)" hidden="@string.IsNullOrEmpty(Model)" />
+    <input type="file" id="@name" name="@name" accept=".jpg,.jpeg,.png,.gif,.webp" data-preview />
+    <p class="hint">@(ViewData["Hint"] ?? "JPG、PNG、GIF 或 WebP，5 MB 以內")</p>
     @if (!string.IsNullOrEmpty(Model))
     {
-        <label class="check"><input type="checkbox" name="removeImage" value="true" /> 移除目前的圖片</label>
+        <label class="check"><input type="checkbox" name="remove-@name" value="true" /> 移除目前的@(label)</label>
     }
-    <p class="error">@Html.ValidationMessage("image")</p>
+    <p class="error">@Html.ValidationMessage(name)</p>
 </div>

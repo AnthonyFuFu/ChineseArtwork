@@ -175,6 +175,8 @@ input[type=file]::file-selector-button { height: 30px; margin-right: 12px; paddi
 .filter-actions { display: flex; gap: 4px; }
 
 .image-field .preview { display: block; max-height: 260px; margin-bottom: 12px; border: 1px solid var(--line); object-fit: contain; }
+.seal-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 18px; }
+.seal-fields .preview { width: 96px; height: 96px; background: #fbf8f1; }
 
 /* ---------- 表格 ---------- */
 .table-wrap { position: relative; overflow-x: auto; }

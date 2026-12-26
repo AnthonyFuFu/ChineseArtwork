@@ -16,7 +16,7 @@
         }
         <div class="field">
             <label for="password">密碼</label>
-            <input type="password" id="password" name="password" maxlength="20" autocomplete="new-password" required="@isNew" />
+            <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required="@isNew" />
             @if (!isNew)
             {
                 <p class="hint">留空表示不修改</p>

@@ -1,4 +1,5 @@
 using ChineseArtwork.Models;
+using ChineseArtwork.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,10 @@ using Microsoft.EntityFrameworkCore;
 namespace ChineseArtwork.Areas.Admin.Controllers
 {
     [Authorize(Roles = Permissions.People)]
-    public class MemberController(ChineseArtworkContext context) : AdminController(context)
+    public class MemberController(ChineseArtworkContext context, IPasswordService passwords) : AdminController(context)
     {
+        private const int MinPassword = 8;
+
         [HttpGet]
         public async Task<IActionResult> Index(string? q, int? status, int page = 1)
         {
@@ -35,13 +38,16 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             if (id == null) fields.Add("MemAccount"); // 帳號建立後不能修改
             await BindAsync(entity, [.. fields]);
 
-            if (id == null && string.IsNullOrEmpty(password)) ModelState.AddModelError("password", "必填");
-            if (password?.Length > 20) ModelState.AddModelError("password", "最多 20 個字");
+            if (string.IsNullOrEmpty(password))
+            {
+                if (id == null) ModelState.AddModelError("password", "必填");
+            }
+            else if (password.Length < MinPassword) ModelState.AddModelError("password", $"至少 {MinPassword} 個字");
             if (id == null && await Db.Members.AnyAsync(m => m.MemAccount == entity.MemAccount))
                 ModelState.AddModelError("MemAccount", "這個帳號已經有人使用");
             if (!ModelState.IsValid) return View("Edit", entity);
 
-            if (!string.IsNullOrEmpty(password)) entity.MemPassword = password;
+            if (!string.IsNullOrEmpty(password)) entity.MemPassword = passwords.HashPassword(password);
             if (id == null) Db.Add(entity);
             await Db.SaveChangesAsync();
             Notify($"已儲存「{entity.MemName}」");

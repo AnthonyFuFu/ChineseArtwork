@@ -25,6 +25,18 @@ public partial class Artist
 
     public string? ArtImage { get; set; }
 
+    /// <summary>引首章的圖片路徑</summary>
+    public string? ArtOpeningSeal { get; set; }
+
+    /// <summary>壓角章的圖片路徑</summary>
+    public string? ArtCornerSeal { get; set; }
+
+    /// <summary>落款章（齋號、字號）的圖片路徑</summary>
+    public string? ArtStudioSeal { get; set; }
+
+    /// <summary>姓名章的圖片路徑</summary>
+    public string? ArtNameSeal { get; set; }
+
     public string ArtAccount { get; set; } = null!;
 
     public string ArtPassword { get; set; } = null!;

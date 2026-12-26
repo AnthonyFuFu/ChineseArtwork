@@ -26,6 +26,14 @@
             <field for="ArtGender" label="性別" items="Options.Gender" empty="不指定" />
         </div>
         <field for="ArtDescription" label="自我介紹" type="textarea" rows="5" />
+        <h2>印章</h2>
+        <p class="hint">在前台登入後，會蓋在集字格上。請用白底或透明底的圖片，裁到只剩印章。</p>
+        <div class="seal-fields">
+            <partial name="_ImageField" model="Model.ArtOpeningSeal" view-data='new ViewDataDictionary(ViewData) { ["Name"] = "openingSeal", ["Label"] = "引首章", ["Hint"] = "第 1、2 格之間的右側" }' />
+            <partial name="_ImageField" model="Model.ArtCornerSeal" view-data='new ViewDataDictionary(ViewData) { ["Name"] = "cornerSeal", ["Label"] = "壓角章", ["Hint"] = "倒數第 2、3 格之間的右側" }' />
+            <partial name="_ImageField" model="Model.ArtStudioSeal" view-data='new ViewDataDictionary(ViewData) { ["Name"] = "studioSeal", ["Label"] = "落款章", ["Hint"] = "齋號或字號，在落款的最後" }' />
+            <partial name="_ImageField" model="Model.ArtNameSeal" view-data='new ViewDataDictionary(ViewData) { ["Name"] = "nameSeal", ["Label"] = "姓名章", ["Hint"] = "在落款章的下方" }' />
+        </div>
         <div class="form-actions"><button type="submit" class="button button-primary">儲存</button></div>
     </div>
     <aside>
@@ -38,6 +46,6 @@
                 <div><dt>消息</dt><dd>@((mine?.News ?? 0).ToString("N0"))</dd></div>
             </dl>
         </section>
-        <div class="card"><partial name="_ImageField" model="Model.ArtPicture" /></div>
+        <div class="card"><partial name="_ImageField" model="Model.ArtPicture" view-data='new ViewDataDictionary(ViewData) { ["Label"] = "頭像" }' /></div>
     </aside>
 </form>

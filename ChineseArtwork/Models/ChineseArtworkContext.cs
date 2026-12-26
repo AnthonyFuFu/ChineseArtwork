@@ -123,6 +123,22 @@ public partial class ChineseArtworkContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasColumnName("ART_PHONE");
+            entity.Property(e => e.ArtOpeningSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("ART_OPENING_SEAL");
+            entity.Property(e => e.ArtCornerSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("ART_CORNER_SEAL");
+            entity.Property(e => e.ArtStudioSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("ART_STUDIO_SEAL");
+            entity.Property(e => e.ArtNameSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("ART_NAME_SEAL");
             entity.Property(e => e.ArtPicture)
                 .HasMaxLength(300)
                 .IsUnicode(false)
@@ -799,13 +815,29 @@ public partial class ChineseArtworkContext : DbContext
                 .HasMaxLength(45)
                 .HasColumnName("MEM_NAME");
             entity.Property(e => e.MemPassword)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("MEM_PASSWORD");
             entity.Property(e => e.MemPhone)
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasColumnName("MEM_PHONE");
+            entity.Property(e => e.MemOpeningSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("MEM_OPENING_SEAL");
+            entity.Property(e => e.MemCornerSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("MEM_CORNER_SEAL");
+            entity.Property(e => e.MemStudioSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("MEM_STUDIO_SEAL");
+            entity.Property(e => e.MemNameSeal)
+                .HasMaxLength(300)
+                .IsUnicode(false)
+                .HasColumnName("MEM_NAME_SEAL");
             entity.Property(e => e.MemPicture)
                 .HasMaxLength(300)
                 .IsUnicode(false)

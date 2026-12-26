@@ -68,13 +68,14 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         }
 
         /// <summary>存下表單的圖片並回傳路徑；沒有選新圖時沿用 current，勾選移除時為 null</summary>
-        protected async Task<string?> StoreImageAsync(IImageService images, string folder, string? current)
+        /// <param name="field">表單欄位名稱，與 _ImageField 的 Name 相同</param>
+        protected async Task<string?> StoreImageAsync(IImageService images, string folder, string? current, string field = "image")
         {
-            if (Request.Form.Files["image"] is not { } file)
-                return Request.Form["removeImage"] == "true" ? null : current;
+            if (Request.Form.Files[field] is not { } file)
+                return Request.Form["remove-" + field] == "true" ? null : current;
             if (await images.FindProblemAsync(file) is { } problem)
             {
-                ModelState.AddModelError("image", problem);
+                ModelState.AddModelError(field, problem);
                 return current;
             }
             // 有其他欄位要修正時先不存檔，避免留下用不到的圖片

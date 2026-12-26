@@ -2,6 +2,7 @@ using ChineseArtwork.Areas.Admin;
 using ChineseArtwork.Dao.Implementations;
 using ChineseArtwork.Dao.Interfaces;
 using ChineseArtwork.Models;
+using ChineseArtwork.Services;
 using ChineseArtwork.Services.Implementations;
 using ChineseArtwork.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -44,10 +45,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             return Task.CompletedTask;
         };
         options.Events.OnValidatePrincipal = SignedInArtist.ValidateAsync;
-    });
+    })
+    // 前台的登入（會員與藝術家）用另一種驗證，拿到的 Token 不能進後台
+    .AddBearerToken(SiteTokens.Scheme);
 
 builder.Services.AddAuthorization();
 
+
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<SiteTokens>();
 
 builder.Services.AddScoped<IMemberDao, MemberDao>();
 

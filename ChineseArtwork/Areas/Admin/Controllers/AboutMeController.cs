@@ -20,6 +20,10 @@ namespace ChineseArtwork.Areas.Admin.Controllers
             if (await FindMeAsync() is not { } me) return Challenge();
             await BindAsync(me, "ArtPhone", "ArtEmail", "ArtGender", "ArtCourtesyName", "ArtPseudonymName", "ArtBirthday", "ArtDescription");
             me.ArtPicture = await StoreImageAsync(images, "artist", me.ArtPicture);
+            me.ArtOpeningSeal = await StoreImageAsync(images, "seal", me.ArtOpeningSeal, "openingSeal");
+            me.ArtCornerSeal = await StoreImageAsync(images, "seal", me.ArtCornerSeal, "cornerSeal");
+            me.ArtStudioSeal = await StoreImageAsync(images, "seal", me.ArtStudioSeal, "studioSeal");
+            me.ArtNameSeal = await StoreImageAsync(images, "seal", me.ArtNameSeal, "nameSeal");
             if (!ModelState.IsValid) return await PageAsync(me);
 
             me.ArtImage = Path.GetFileName(me.ArtPicture);

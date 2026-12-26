@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace ChineseArtwork.Models;
 
@@ -11,6 +12,7 @@ public partial class Member
 
     public string MemAccount { get; set; } = null!;
 
+    [JsonIgnore]
     public string MemPassword { get; set; } = null!;
 
     public string? MemGender { get; set; }
@@ -27,10 +29,23 @@ public partial class Member
 
     public string? MemImage { get; set; }
 
+    /// <summary>引首章的圖片路徑</summary>
+    public string? MemOpeningSeal { get; set; }
+
+    /// <summary>壓角章的圖片路徑</summary>
+    public string? MemCornerSeal { get; set; }
+
+    /// <summary>落款章（齋號、字號）的圖片路徑</summary>
+    public string? MemStudioSeal { get; set; }
+
+    /// <summary>姓名章的圖片路徑</summary>
+    public string? MemNameSeal { get; set; }
+
     public int MemStatus { get; set; }
 
     public int MemVerificationStatus { get; set; }
 
+    [JsonIgnore]
     public string? MemVerificationCode { get; set; }
 
     public string? MemGoogleUid { get; set; }

@@ -14,7 +14,7 @@ CREATE TABLE [member] (
     MEM_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,         -- 會員ID
     MEM_NAME NVARCHAR(45) NOT NULL,                        -- 姓名
     MEM_ACCOUNT VARCHAR(50) NOT NULL,                      -- 帳號
-    MEM_PASSWORD VARCHAR(20) NOT NULL,                     -- 密碼
+    MEM_PASSWORD VARCHAR(100) NOT NULL,                    -- 密碼（雜湊後約 69 字）
     MEM_GENDER CHAR(1),                                    -- 性別(f:女 m:男)
     MEM_PHONE VARCHAR(20),                                 -- 電話
     MEM_EMAIL VARCHAR(50) NOT NULL,                        -- 信箱
@@ -22,6 +22,10 @@ CREATE TABLE [member] (
     MEM_BIRTHDAY DATE,                                     -- 生日
     MEM_PICTURE VARCHAR(300),                              -- 會員圖片路徑
     MEM_IMAGE VARCHAR(100),                                -- 會員圖片名稱
+    MEM_OPENING_SEAL VARCHAR(300),                         -- 引首章圖片路徑
+    MEM_CORNER_SEAL VARCHAR(300),                          -- 壓角章圖片路徑
+    MEM_STUDIO_SEAL VARCHAR(300),                          -- 落款章（齋號、字號）圖片路徑
+    MEM_NAME_SEAL VARCHAR(300),                            -- 姓名章圖片路徑
     MEM_STATUS INT NOT NULL DEFAULT 1,                     -- 會員狀態(1:正常 0:停權)
     MEM_VERIFICATION_STATUS INT NOT NULL DEFAULT 0,        -- 會員驗證狀態(1:開通 0:停權)
     MEM_VERIFICATION_CODE VARCHAR(100),                    -- 會員驗證碼
@@ -58,6 +62,10 @@ CREATE TABLE artist (
     ART_BIRTHDAY DATE,                                     -- 生日
     ART_PICTURE VARCHAR(300),                              -- 照片路徑
     ART_IMAGE VARCHAR(100),                                -- 照片名稱
+    ART_OPENING_SEAL VARCHAR(300),                         -- 引首章圖片路徑
+    ART_CORNER_SEAL VARCHAR(300),                          -- 壓角章圖片路徑
+    ART_STUDIO_SEAL VARCHAR(300),                          -- 落款章（齋號、字號）圖片路徑
+    ART_NAME_SEAL VARCHAR(300),                            -- 姓名章圖片路徑
     ART_ACCOUNT VARCHAR(20) NOT NULL,                      -- 帳號
     ART_PASSWORD VARCHAR(100) NOT NULL,                    -- 密碼（雜湊後約 69 字）
     ART_EMAIL VARCHAR(40) NOT NULL,                        -- 信箱
