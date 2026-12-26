@@ -52,6 +52,11 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SiteTokens>();
+builder.Services.AddSingleton<AttemptLimiter>();
+builder.Services.AddSingleton<Mailer>();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<GoogleSignIn>();
+builder.Services.AddScoped<EmailVerification>();
 
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 

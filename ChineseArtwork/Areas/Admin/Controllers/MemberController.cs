@@ -24,7 +24,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            var entity = id == null ? new Member { MemStatus = 1 } : await Db.Members.FindAsync(id);
+            var entity = id == null ? new Member { MemStatus = 1, MemVerificationStatus = 1 } : await Db.Members.FindAsync(id);
             return entity == null ? NotFound() : View(entity);
         }
 
@@ -34,7 +34,7 @@ namespace ChineseArtwork.Areas.Admin.Controllers
         {
             var entity = id == null ? new Member() : await Db.Members.FindAsync(id);
             if (entity == null) return NotFound();
-            List<string> fields = ["MemName", "MemEmail", "MemPhone", "MemGender", "MemAddress", "MemBirthday", "MemStatus"];
+            List<string> fields = ["MemName", "MemEmail", "MemPhone", "MemGender", "MemAddress", "MemBirthday", "MemStatus", "MemVerificationStatus"];
             if (id == null) fields.Add("MemAccount"); // 帳號建立後不能修改
             await BindAsync(entity, [.. fields]);
 

@@ -8,6 +8,7 @@ namespace ChineseArtwork.Areas.Admin.ViewModels
     {
         public static readonly SelectListItem[] Gender = [new("男", "m"), new("女", "f")];
         public static readonly SelectListItem[] Enabled = [new("啟用", "1"), new("停用", "0")];
+        public static readonly SelectListItem[] Verified = [new("已驗證", "1"), new("還沒驗證", "0")];
         public static readonly SelectListItem[] Published = [new("上架", "1"), new("下架", "0")];
         public static readonly SelectListItem[] Period = [new("古代", "ancient"), new("近現代", "modern"), new("當代", "contemporary")];
         public static readonly SelectListItem[] NewsType = [new("消息", "news"), new("活動", "event"), new("展覽", "exhibition"), new("更新", "update")];

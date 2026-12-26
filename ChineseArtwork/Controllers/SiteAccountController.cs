@@ -5,7 +5,6 @@ using ChineseArtwork.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace ChineseArtwork.Controllers;
 
@@ -18,29 +17,32 @@ public record ProfileRequest([MaxLength(45)] string? Name, [Required, EmailAddre
 [ApiController]
 [Authorize(AuthenticationSchemes = SiteTokens.Scheme)]
 [ResponseCache(NoStore = true)]
-public class SiteAccountController(ChineseArtworkContext context, SiteTokens tokens, IPasswordService passwords, IImageService images, IMemoryCache cache)
-    : ControllerBase
+public partial class SiteAccountController(
+    ChineseArtworkContext context, SiteTokens tokens, IPasswordService passwords, IImageService images,
+    AttemptLimiter limiter, EmailVerification verification, GoogleSignIn google, Mailer mailer) : ControllerBase
 {
     /// <summary>同一個帳號連續輸錯這麼多次，就要等一段時間，避免有人不停猜密碼</summary>
     private const int MaxFailures = 10;
     private static readonly TimeSpan FailureWindow = TimeSpan.FromMinutes(10);
 
-    private class Failures
-    {
-        public int Count;
-    }
-
     [HttpPost("login"), AllowAnonymous]
     public async Task<IActionResult> Login(LoginRequest request)
     {
+        var (account, problem) = await FindAsync(request);
+        if (account == null) return problem!;
+        if (account is Member { MemVerificationStatus: not 1 } member)
+            return StatusCode(StatusCodes.Status403Forbidden, new { Message = "請先完成信箱驗證", NeedsVerification = true, Email = member.MemEmail });
+        return SignedIn(account);
+    }
+
+    private OkObjectResult SignedIn(ISiteAccount account) => Ok(new { Token = tokens.Issue(account), Profile = ProfileOf(account) });
+
+    /// <summary>以帳號密碼找出沒有停用的帳號；會員可能還沒驗證信箱</summary>
+    private async Task<(ISiteAccount? Account, IActionResult? Problem)> FindAsync(LoginRequest request)
+    {
         var name = request.Account.Trim();
-        var failures = cache.GetOrCreate("login:" + name.ToLowerInvariant(), entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = FailureWindow;
-            return new Failures();
-        })!;
-        if (Volatile.Read(ref failures.Count) >= MaxFailures) return Fail(StatusCodes.Status429TooManyRequests, "輸入錯誤太多次，請 10 分鐘後再試");
-        Interlocked.Increment(ref failures.Count); // 先算一次，同時送出很多次也擋得住
+        var key = "login:" + name.ToLowerInvariant();
+        if (!limiter.TryTake(key, MaxFailures, FailureWindow)) return (null, Fail(StatusCodes.Status429TooManyRequests, "輸入錯誤太多次，請 10 分鐘後再試"));
 
         ISiteAccount?[] candidates =
         [
@@ -48,15 +50,15 @@ public class SiteAccountController(ChineseArtworkContext context, SiteTokens tok
             await context.Members.FirstOrDefaultAsync(m => m.MemAccount == name && m.MemStatus == 1)
         ];
         var account = candidates.FirstOrDefault(c => c != null && passwords.VerifyPassword(c.Password, request.Password));
-        if (account == null) return Fail(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤");
+        if (account == null) return (null, Fail(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤"));
 
-        cache.Remove("login:" + name.ToLowerInvariant());
+        limiter.Reset(key);
         if (!account.Password.Contains(':')) // 早期的資料是明文，登入時改存雜湊
         {
             account.Password = passwords.HashPassword(request.Password);
             await context.SaveChangesAsync();
         }
-        return Ok(new { Token = tokens.Issue(account), Profile = ProfileOf(account) });
+        return (account, null);
     }
 
     [HttpGet]
@@ -74,6 +76,8 @@ public class SiteAccountController(ChineseArtworkContext context, SiteTokens tok
             if (string.IsNullOrWhiteSpace(request.Name)) return Fail(StatusCodes.Status400BadRequest, "請輸入姓名");
             me.Name = request.Name.Trim();
         }
+        if (me is Member member && await context.Members.AnyAsync(m => m.MemEmail == request.Email && m.MemId != member.MemId))
+            return Fail(StatusCodes.Status409Conflict, "這個電子郵件已經有人使用");
         me.Email = request.Email;
         await context.SaveChangesAsync();
         return Ok(ProfileOf(me));

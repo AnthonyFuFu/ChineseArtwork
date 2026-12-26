@@ -77,6 +77,10 @@
 | `GET` | `/api/poetry` | 各朝代的作者與詩詞（朝代 → 作者 → 詩詞） |
 | `GET` | `/api/couplet` | 上架中的春聯、橫批與四字吉語 |
 | `POST` | `/api/account/login` | 前台登入，會員與藝術家都可以；回傳 30 天有效的 Token 與個人資料 |
+| `GET` | `/api/account/options` | 目前開放的註冊方式（信箱、Google） |
+| `POST` | `/api/account/register`、`/verify`、`/verify/resend` | 會員以信箱註冊、輸入驗證碼開通、重寄驗證碼 |
+| `GET` | `/api/account/google/start`、`/callback` | 前往 Google 登入（OAuth 2.0 + OpenID Connect），再回到前台或 App |
+| `POST` | `/api/account/google`、`/google/register` | 以 Google 帳號登入，或填完資料註冊 |
 | `GET`、`PUT` | `/api/account` | 登入者自己的資料（`Authorization: Bearer`） |
 | `PUT`、`DELETE` | `/api/account/images/{avatar,opening,corner,studio,name}` | 頭像、引首章、壓角章、落款章、姓名章 |
 | `GET` | `/api/month-alias` | 月份、節氣、每一天與季節的雅稱，依所指的時間分組 |
@@ -161,6 +165,14 @@ ChineseArtwork/
   "ChineseArtwork": "Server=localhost;Database=chinese_artwork;Trusted_Connection=True;TrustServerCertificate=True"
 }
 ```
+
+前台註冊需要下列設定（環境變數把 `:` 換成 `__`），沒有設定的註冊方式不會開放：
+
+| 設定 | 說明 |
+|------|------|
+| `Site:Url` | 前台網址，用 Google 登入後回到這裡 |
+| `Google:ClientId`、`Google:ClientSecret` | OAuth 用戶端；重新導向 URI 為 `<後端網址>/api/account/google/callback` |
+| `Mail:Host`、`Mail:Port`、`Mail:User`、`Mail:Password` | 寄出驗證碼的 SMTP 信箱 |
 
 ### 2. 放入字典圖片
 
