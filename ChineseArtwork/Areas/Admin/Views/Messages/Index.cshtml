@@ -1,0 +1,28 @@
+@model Artist
+@{
+    ViewData["Title"] = "訊息";
+    ViewData["Lead"] = "會員傳給你的訊息與作品詢問。網站和 App 的「訊息」是同一份對話，在哪裡回覆都可以。";
+}
+@if (Model.ArtIsPublic != 1)
+{
+    <p class="notice">你還沒有公開為駐站藝術家，會員在前台找不到你，也不能開始新的對話。<a asp-controller="AboutMe" asp-action="Index">到「我的帳號」公開</a></p>
+}
+<div class="card chat" id="chat" data-url="@Url.Action("Index")">
+    <nav class="chat-rooms" aria-label="對話"><p class="empty">載入中…</p></nav>
+    <section class="chat-thread" aria-label="訊息內容">
+        <p class="empty chat-hint">選一個對話來閱讀。</p>
+        <header class="chat-head" hidden>
+            <button type="button" class="button button-quiet button-small chat-close">← 對話</button>
+            <h2></h2>
+        </header>
+        <div class="chat-list" role="log" tabindex="0" aria-label="訊息" hidden></div>
+        <form method="post" class="chat-form" asp-action="Send" hidden>
+            <p class="error" role="alert"></p>
+            <textarea name="text" rows="2" maxlength="@ChineseArtwork.Services.ChatService.MaxText" aria-label="輸入訊息" placeholder="輸入訊息"></textarea>
+            <button type="submit" class="button button-primary">送出</button>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/admin/messages.js" type="module" asp-append-version="true"></script>
+}

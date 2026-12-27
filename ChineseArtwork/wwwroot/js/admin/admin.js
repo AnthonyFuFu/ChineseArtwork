@@ -60,3 +60,27 @@ function showMissing(image) {
 }
 document.addEventListener('error', (event) => event.target.tagName === 'IMG' && showMissing(event.target), true);
 for (const image of document.images) if (image.getAttribute('src') && image.complete && !image.naturalWidth) showMissing(image);
+
+// 選單上的未讀訊息數；在訊息頁由 messages.js 更新，其他頁面定時詢問
+const unreadBadge = document.querySelector('.nav-link .badge');
+const unreadLink = document.querySelector('.topbar-unread');
+function showUnread(count) {
+  unreadBadge.hidden = unreadLink.hidden = count === 0;
+  unreadBadge.firstChild.textContent = count > 99 ? '99+' : count;
+  unreadLink.textContent = `${count} 則新訊息`;
+}
+document.addEventListener('unread', (event) => showUnread(event.detail));
+if (!document.getElementById('chat')) {
+  const refreshUnread = async () => {
+    if (document.hidden) return;
+    try {
+      const response = await fetch(unreadBadge.dataset.url);
+      if (response.ok && !response.redirected) showUnread(await response.json());
+    } catch {
+      // 連不上時下次再試
+    }
+  };
+  refreshUnread();
+  setInterval(refreshUnread, 20_000);
+  document.addEventListener('visibilitychange', refreshUnread);
+}

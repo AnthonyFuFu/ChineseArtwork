@@ -15,6 +15,7 @@
     <header class="topbar">
         <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sidebar">選單</button>
         <span class="topbar-title">@Site.Name</span>
+        <a class="topbar-unread" href="~/Admin/Messages" hidden></a>
     </header>
     <aside class="sidebar" id="sidebar">
         <a class="brand" asp-controller="Dashboard" asp-action="Index" asp-route-id="">
@@ -30,7 +31,13 @@
                 }
                 @foreach (var (controller, label) in pages)
                 {
-                    <a class="nav-link" href="~/Admin/@controller" aria-current="@(controller == current ? "page" : null)">@label</a>
+                    <a class="nav-link" href="~/Admin/@controller" aria-current="@(controller == current ? "page" : null)">
+                        @label
+                        @if (controller == "Messages")
+                        {
+                            <span class="badge" data-url="@Url.Action("Unread", "Messages", new { area = "Admin", id = "" })" hidden>0<span class="sr-only"> 則未讀</span></span>
+                        }
+                    </a>
                 }
             }
         </nav>
@@ -79,5 +86,6 @@
         </form>
     </dialog>
     <script src="~/js/admin/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
