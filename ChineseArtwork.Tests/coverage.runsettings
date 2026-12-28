@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 覆蓋率設定；執行方式見 README 的「測試」 -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[ChineseArtwork]*</Include>
+          <!-- 由 cshtml 自動產生的程式碼不列入計算 -->
+          <Exclude>[ChineseArtwork]AspNetCoreGeneratedDocument.*</Exclude>
+          <!-- 不要加上 CompilerGeneratedAttribute：async 方法的內容也會被排除，數字會失真 -->
+          <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

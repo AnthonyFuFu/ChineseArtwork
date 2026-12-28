@@ -37,9 +37,44 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore ChineseArtwork.sln
 
-      # 專案目前沒有測試專案，先以 Release 建置確認能編譯；之後加了測試專案再補 dotnet test
       - name: Build
         run: dotnet build ChineseArtwork.sln --configuration Release --no-restore
+
+      # 測試使用記憶體中的 SQLite，不需要 SQL Server
+      - name: Run tests
+        run: >-
+          dotnet test ChineseArtwork.sln --configuration Release --no-build
+          --settings ChineseArtwork.Tests/coverage.runsettings
+          --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      # 執行結果頁（Actions → 該次執行 → Summary）會列出覆蓋率，完整報告可在同一頁下方下載。
+      # 核心 API 的行覆蓋率低於 70% 時建置失敗；後台（Areas/Admin）目前不在核心範圍
+      - name: Coverage report
+        env:
+          CORE_CLASSES: "+ChineseArtwork.Controllers.*;+ChineseArtwork.Services.*;+ChineseArtwork.Utils.*;-ChineseArtwork.Controllers.HomeController;-ChineseArtwork.Services.Contribution*"
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.5
+          reportgenerator -reports:'TestResults/*/coverage.cobertura.xml' -targetdir:coverage/full -reporttypes:'Html;TextSummary'
+          {
+            echo "## 測試覆蓋率"
+            echo "整個專案：行 **$(sed -n 's/.*Line coverage: *//p' coverage/full/Summary.txt)**、分支 **$(sed -n 's/.*Branch coverage: *\([^ ]*\).*/\1/p' coverage/full/Summary.txt)**"
+            echo
+            echo "核心 API（門檻 70%）："
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          reportgenerator -reports:'TestResults/*/coverage.cobertura.xml' -targetdir:coverage/core -reporttypes:MarkdownSummaryGithub \
+            -classfilters:"$CORE_CLASSES" minimumCoverageThresholds:lineCoverage=70 || status=$?
+          cat coverage/core/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/full
+          if-no-files-found: ignore
 
       - name: Calculate release tag
         id: version

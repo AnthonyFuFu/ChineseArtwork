@@ -204,6 +204,20 @@ dotnet run
 | 後台登入 | `https://localhost:<port>/Admin/Account/Login` |
 | 後台首頁 | `https://localhost:<port>/Admin` |
 
+### 測試與覆蓋率
+
+測試專案是 [`ChineseArtwork.Tests`](ChineseArtwork.Tests)，使用 xUnit、Moq 與 `WebApplicationFactory`；資料庫以記憶體中的 SQLite 代替，不需要 SQL Server，也不會真的寄信或連到 Google。
+
+```bash
+dotnet test                                                       # 只執行測試
+
+dotnet test --settings ChineseArtwork.Tests/coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults
+dotnet tool install --global dotnet-reportgenerator-globaltool    # 只需要安裝一次
+reportgenerator -reports:"TestResults/*/coverage.cobertura.xml" -targetdir:coverage
+```
+
+用瀏覽器開啟 `coverage/index.html`，可以點進每個類別看哪幾行沒有測到。每次 push 也會列在 GitHub → Actions → 該次執行 → Summary；核心 API（`Controllers`、`Services`、`Utils`）的行覆蓋率低於 70% 時建置失敗。
+
 ### 重新產生 EF Core 模型（DB First）
 
 資料表有變動時，在 Visual Studio 的套件管理器主控台執行：

@@ -126,3 +126,6 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
+
+/// <summary>讓測試專案的 WebApplicationFactory 可以啟動這個網站</summary>
+public partial class Program;
