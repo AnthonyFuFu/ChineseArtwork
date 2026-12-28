@@ -138,8 +138,8 @@ INSERT INTO [message] (
     MSG_CONTENT,
     MSG_DIRECTION
 ) VALUES
-    (1,1,1,N'HI',0),
-    (1,1,1,N'Hello',0);
+    (1,1,1,N'您好，想請問作品可以預約看實品嗎？',1),
+    (1,1,1,N'您好，可以的，請先告訴我方便的時間。',0);
 -- 最新消息 --
 CREATE TABLE news (
     NEWS_ID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,        -- 最新消息ID
@@ -42416,3 +42416,184 @@ CREATE INDEX idx_member_account ON member (MEM_ACCOUNT);
 -- artist 表相關
 CREATE INDEX idx_artist_phone ON artist (ART_PHONE);
 CREATE INDEX idx_artist_account ON artist (ART_ACCOUNT);
+-- =====================================================================
+-- 示範資料補充（可重複執行，已經有的資料會略過）
+-- 詩詞與知名作品是真實資料；名稱有「示範」的藝術家、會員、對話、回報都是虛構的
+-- =====================================================================
+GO
+SET QUOTED_IDENTIFIER ON;
+SET NOCOUNT ON;
+GO
+-- 名詩（一行一聯，詞曲以段落分行）
+INSERT INTO poetry (AUTHOR_ID, POETRY_TITLE, POETRY_CONTENT, POETRY_WORD_COUNT, POETRY_CATEGORY, POETRY_CREATE_BY, POETRY_UPDATE_BY)
+SELECT a.AUTHOR_ID, d.TITLE, d.CONTENT, d.WORDS, d.CATEGORY, N'系統匯入', N'系統匯入'
+FROM (VALUES
+    (N'李白', N'秋浦歌·白髮三千丈', N'白髮三千丈，緣愁似箇長。
+不知明鏡裏，何處得秋霜。', 20, N'詠懷'),
+    (N'李白', N'望天門山', N'天門中斷楚江開，碧水東流至此回。
+兩岸青山相對出，孤帆一片日邊來。', 28, N'山水'),
+    (N'杜甫', N'贈花卿', N'錦城絲管日紛紛，半入江風半入雲。
+此曲只應天上有，人間能得幾回聞。', 28, N'詠懷'),
+    (N'杜甫', N'江畔獨步尋花·黃四娘家花滿蹊', N'黃四娘家花滿蹊，千朵萬朵壓枝低。
+留連戲蝶時時舞，自在嬌鶯恰恰啼。', 28, N'山水'),
+    (N'王維', N'雜詩·君自故鄉來', N'君自故鄉來，應知故鄉事。
+來日綺窗前，寒梅著花未？', 20, N'思鄉'),
+    (N'王昌齡', N'從軍行·青海長雲暗雪山', N'青海長雲暗雪山，孤城遙望玉門關。
+黃沙百戰穿金甲，不破樓蘭終不還。', 28, N'邊塞'),
+    (N'劉禹錫', N'望洞庭', N'湖光秋月兩相和，潭面無風鏡未磨。
+遙望洞庭山水翠，白銀盤裏一青螺。', 28, N'山水'),
+    (N'白居易', N'憶江南·江南好', N'江南好，風景舊曾諳。
+日出江花紅勝火，春來江水綠如藍。
+能不憶江南？', 27, N'山水'),
+    (N'白居易', N'池上', N'小娃撐小艇，偷採白蓮回。
+不解藏蹤跡，浮萍一道開。', 20, N'田園'),
+    (N'孟郊', N'登科後', N'昔日齷齪不足誇，今朝放蕩思無涯。
+春風得意馬蹄疾，一日看盡長安花。', 28, N'詠懷'),
+    (N'韋應物', N'秋夜寄丘員外', N'懷君屬秋夜，散步詠涼天。
+空山松子落，幽人應未眠。', 20, N'思念'),
+    (N'杜牧', N'赤壁', N'折戟沉沙鐵未銷，自將磨洗認前朝。
+東風不與周郎便，銅雀春深鎖二喬。', 28, N'詠史'),
+    (N'杜牧', N'寄揚州韓綽判官', N'青山隱隱水迢迢，秋盡江南草未凋。
+二十四橋明月夜，玉人何處教吹簫。', 28, N'思念'),
+    (N'李商隱', N'嫦娥', N'雲母屏風燭影深，長河漸落曉星沉。
+嫦娥應悔偷靈藥，碧海青天夜夜心。', 28, N'詠懷'),
+    (N'蘇軾', N'贈劉景文', N'荷盡已無擎雨蓋，菊殘猶有傲霜枝。
+一年好景君須記，最是橙黃橘綠時。', 28, N'節令'),
+    (N'蘇軾', N'海棠', N'東風裊裊泛崇光，香霧空濛月轉廊。
+只恐夜深花睡去，故燒高燭照紅妝。', 28, N'詠物'),
+    (N'王安石', N'登飛來峰', N'飛來山上千尋塔，聞說雞鳴見日升。
+不畏浮雲遮望眼，自緣身在最高層。', 28, N'哲理'),
+    (N'李清照', N'武陵春·春晚', N'風住塵香花已盡，日晚倦梳頭。物是人非事事休，欲語淚先流。
+聞說雙溪春尚好，也擬泛輕舟。只恐雙溪舴艋舟，載不動許多愁。', 49, N'感懷'),
+    (N'陸游', N'冬夜讀書示子聿', N'古人學問無遺力，少壯工夫老始成。
+紙上得來終覺淺，絕知此事要躬行。', 28, N'勸學'),
+    (N'辛棄疾', N'清平樂·村居', N'茅簷低小，溪上青青草。醉裏吳音相媚好，白髮誰家翁媼？
+大兒鋤豆溪東，中兒正織雞籠。最喜小兒亡賴，溪頭臥剝蓮蓬。', 46, N'田園'),
+    (N'楊萬里', N'宿新市徐公店', N'籬落疏疏一徑深，樹頭新綠未成陰。
+兒童急走追黃蝶，飛入菜花無處尋。', 28, N'田園'),
+    (N'王冕', N'白梅', N'冰雪林中著此身，不同桃李混芳塵。
+忽然一夜清香發，散作乾坤萬里春。', 28, N'詠物'),
+    (N'鄭燮', N'濰縣署中畫竹', N'衙齋臥聽蕭蕭竹，疑是民間疾苦聲。
+些小吾曹州縣吏，一枝一葉總關情。', 28, N'題畫')
+) AS d(AUTHOR, TITLE, CONTENT, WORDS, CATEGORY)
+JOIN author a ON a.AUTHOR_NAME = d.AUTHOR
+WHERE NOT EXISTS (SELECT 1 FROM poetry p WHERE p.AUTHOR_ID = a.AUTHOR_ID AND p.POETRY_TITLE = d.TITLE);
+-- 知名作品（還沒有圖片，可以在後台上傳）
+INSERT INTO famous_artwork (FMS_ART_ID, CAT_ID, STYLE_ID, FMS_AW_TITLE, FMS_AW_STATUS, FMS_AW_CREATOR, FMS_AW_ERA, FMS_AW_MEDIUM, FMS_AW_COLLECTION, FMS_AW_CREATE_BY, FMS_AW_UPDATE_BY)
+SELECT f.FMS_ART_ID, d.CAT_ID, d.STYLE_ID, d.TITLE, 1, d.CREATOR, d.ERA, d.MEDIUM, d.COLLECTION, N'傅勝宏', N'傅勝宏'
+FROM (VALUES
+    (N'王羲之', 2, 12, N'蘭亭集序（神龍本）', N'王羲之（唐馮承素摹本）', N'東晉・353', N'紙本行書', N'北京故宮博物院'),
+    (N'懷素', 2, 11, N'自敘帖', N'懷素', N'唐・777', N'紙本草書', N'國立故宮博物院'),
+    (N'柳公權', 2, 10, N'玄秘塔碑', N'柳公權', N'唐・841', N'石刻楷書', N'西安碑林博物館'),
+    (N'歐陽詢', 2, 10, N'九成宮醴泉銘', N'歐陽詢', N'唐・632', N'石刻楷書', N'原碑在陝西麟游'),
+    (N'顏真卿', 2, 10, N'多寶塔碑', N'顏真卿', N'唐・752', N'石刻楷書', N'西安碑林博物館'),
+    (N'米芾', 2, 12, N'蜀素帖', N'米芾', N'北宋・1088', N'絹本行書', N'國立故宮博物院'),
+    (N'黃庭堅', 2, 12, N'松風閣詩帖', N'黃庭堅', N'北宋・1102', N'紙本行書', N'國立故宮博物院'),
+    (NULL, 2, 9, N'曹全碑', N'佚名', N'東漢・185', N'石刻隸書', N'西安碑林博物館'),
+    (NULL, 2, 8, N'石鼓文', N'佚名', N'東周（秦）', N'石刻篆書', N'北京故宮博物院'),
+    (N'李唐', 3, 7, N'萬壑松風圖', N'李唐', N'宋・1124', N'絹本設色', N'國立故宮博物院'),
+    (N'顧愷之', 3, 4, N'女史箴圖', N'顧愷之（唐摹本）', N'東晉', N'絹本設色', N'大英博物館'),
+    (N'閻立本', 3, 4, N'步輦圖', N'閻立本（宋摹本）', N'唐', N'絹本設色', N'北京故宮博物院'),
+    (N'趙孟頫', 3, 7, N'鵲華秋色圖', N'趙孟頫', N'元・元貞元年', N'紙本設色', N'國立故宮博物院'),
+    (N'倪瓚', 3, 7, N'容膝齋圖', N'倪瓚', N'元・1372', N'紙本水墨', N'國立故宮博物院'),
+    (N'沈周', 3, 7, N'廬山高圖', N'沈周', N'明・1467', N'紙本設色', N'國立故宮博物院'),
+    (N'仇英', 3, 4, N'漢宮春曉圖', N'仇英', N'明', N'絹本設色', N'國立故宮博物院'),
+    (N'徐渭', 3, 2, N'墨葡萄圖', N'徐渭', N'明', N'紙本水墨', N'北京故宮博物院'),
+    (N'郎世寧', 3, 5, N'百駿圖', N'郎世寧', N'清・1728', N'絹本設色', N'國立故宮博物院'),
+    (N'齊白石', 3, 2, N'蛙聲十里出山泉', N'齊白石', N'1951', N'紙本水墨', N'中國現代文學館'),
+    (NULL, 4, 20, N'青花穿蓮龍紋天球瓶', N'景德鎮窯', N'明・永樂', N'青花瓷', N'國立故宮博物院'),
+    (NULL, 5, 21, N'肉形石', N'佚名', N'清', N'瑪瑙', N'國立故宮博物院')
+) AS d(ARTIST, CAT_ID, STYLE_ID, TITLE, CREATOR, ERA, MEDIUM, COLLECTION)
+LEFT JOIN famous_artist f ON f.FMS_ART_NAME = d.ARTIST
+WHERE NOT EXISTS (SELECT 1 FROM famous_artwork w WHERE w.FMS_AW_TITLE = d.TITLE);
+-- 最新消息：介紹網站已經有的功能，日期以執行當天往前推算
+INSERT INTO news (NEWS_NAME, NEWS_TYPE, NEWS_SUMMARY, NEWS_CONTENT, NEWS_PICTURE, NEWS_LINK_TEXT, NEWS_STATUS, NEWS_START, NEWS_CREATE_BY, NEWS_UPDATE_BY)
+SELECT d.TITLE, 'update', d.SUMMARY, d.BODY, N'/upload/images/news/' + d.PICTURE + N'.jpg', N'查看更新', 1, DATEADD(DAY, -d.DAYS, CAST(CAST(SYSDATETIME() AS DATE) AS DATETIME)), N'傅勝宏', N'傅勝宏'
+FROM (VALUES
+    (N'春聯與吉祥話查詢上線', N'春聯查詢可以依字數、生肖年份與用途挑選，選好就能照著寫。', N'快到新年時，常常想寫春聯卻不知道該寫哪一句。現在可以依照字數、生肖年份與用途，快速找到合適的對句與橫批。
+每一副都標示上聯與下聯，掛的時候不會貼反。
+歡迎把喜歡的句子抄下來，今年自己動手寫一副。', N'news1', 30),
+    (N'月份雅稱查詢，落款不再只寫幾月', N'桂月、菊月、梅月……十二個月各有許多雅稱，落款時可以直接查來用。', N'在書畫作品上落款時，月份常用雅稱代替數字，例如八月稱為桂月、九月稱為菊月。
+月份雅稱頁整理了十二個月的常見別名，並附上說明，挑選時可以配合作品的季節與意境。', N'news2', 21),
+    (N'落款排版與印章預覽', N'輸入落款文字、上傳自己的印章，就能先看到整張作品完成的樣子。', N'正文寫好之後，最讓人猶豫的往往是落款該寫幾行、印章該蓋在哪裡。
+落款排版可以自行調整每行的字數，也能放上引首章、壓角章、落款章與姓名章，下筆前先看看整體的疏密。', N'news1', 12),
+    (N'可以直接傳訊息給駐站藝術家', N'看到喜歡的作品，登入會員後就能在作品旁直接詢問藝術家。', N'對作品的尺寸、題材或收藏方式有疑問時，可以從駐站藝術家的頁面傳送訊息，並附上想詢問的作品。
+對話會保留在「訊息」頁，網頁與手機 App 看到的內容相同。', N'news2', 5),
+    (N'意見回報開放使用', N'查不到的字、想看的功能，或是使用上的問題，都可以告訴我們。', N'意見回報不需要登入也能填寫。如果希望收到回覆，請留下信箱。
+字典與詩詞內容會持續補充，歡迎把查不到的字告訴我們。', N'news1', 1)
+) AS d(TITLE, SUMMARY, BODY, PICTURE, DAYS)
+WHERE NOT EXISTS (SELECT 1 FROM news n WHERE n.NEWS_NAME = d.TITLE);
+-- 示範的駐站藝術家：沒有後台權限；密碼欄放的是不會相符的雜湊，這三個帳號無法登入
+INSERT INTO artist (ART_NAME, ART_PHONE, ART_GENDER, ART_GIVEN_NAME, ART_COURTESY_NAME, ART_PSEUDONYM_NAME, ART_ACCOUNT, ART_PASSWORD, ART_EMAIL, ART_DESCRIPTION, ART_STATUS, ART_IS_PUBLIC)
+SELECT d.NAME, '0900000000', d.GENDER, d.GIVEN, d.COURTESY, d.PSEUDONYM, d.ACCOUNT, 'AAAA:disabled', d.ACCOUNT + '@example.com', d.BIO, 1, 1
+FROM (VALUES
+    (N'沈硯秋（示範）', N'f', N'硯秋', N'靜之', N'聽雨樓主', N'demo_artist01', N'示範用的虛構藝術家。以行書與楷書為主，喜歡抄錄唐宋詩詞，作品多為小幅條幅與扇面，適合書房與茶席。'),
+    (N'陸青嵐（示範）', N'm', N'青嵐', N'遠山', N'半畝山人', N'demo_artist02', N'示範用的虛構藝術家。專注水墨山水，常以臺灣的山嵐與溪谷入畫，用淡墨層層渲染，留下大片的空白。'),
+    (N'方石隱（示範）', N'm', N'石隱', N'守拙', N'頑石齋', N'demo_artist03', N'示範用的虛構藝術家。篆刻取法漢印，刀法樸拙，接受姓名章與閒章的刻製討論。')
+) AS d(NAME, GENDER, GIVEN, COURTESY, PSEUDONYM, ACCOUNT, BIO)
+WHERE NOT EXISTS (SELECT 1 FROM artist a WHERE a.ART_ACCOUNT = d.ACCOUNT);
+INSERT INTO artwork (ART_ID, CAT_ID, STYLE_ID, AW_TITLE, AW_DESCRIPTION, AW_PRICE, AW_DIMENSION, AW_IS_FOR_SALE, AW_CREATED, AW_SOLD_DATE)
+SELECT a.ART_ID, d.CAT_ID, d.STYLE_ID, d.TITLE, d.DESCRIPTION, d.PRICE, d.DIMENSION, d.SALE, d.CREATED, CASE WHEN d.SALE = 2 THEN DATEADD(DAY, -20, SYSDATETIME()) END
+FROM (VALUES
+    (N'demo_artist01', 2, 12, N'山居秋暝 條幅', N'以行書抄錄王維〈山居秋暝〉，行氣疏朗，希望讀的時候能聽見松間的風。', 12000, N'34×136 cm', 1, N'2026-03-01'),
+    (N'demo_artist01', 2, 10, N'心經 小楷', N'小楷抄經，一筆一畫慢慢寫成，適合靜心時展開細讀。', 18000, N'33×66 cm', 2, N'2026-01-15'),
+    (N'demo_artist01', 2, 12, N'春曉 扇面', N'在扇面上寫孟浩然〈春曉〉，字距隨扇骨展開。', 6800, N'18×52 cm', 1, N'2026-04-10'),
+    (N'demo_artist02', 3, 7, N'雲起時', N'取意「坐看雲起時」，以淡墨渲染山間升起的雲氣。', 26000, N'45×90 cm', 1, N'2026-02-20'),
+    (N'demo_artist02', 3, 7, N'溪谷晨霧', N'清晨走進溪谷時看到的光，近石濃、遠山淡。', 32000, N'60×120 cm', 2, N'2025-11-05'),
+    (N'demo_artist02', 3, 2, N'墨竹', N'一氣呵成的寫意墨竹，只作展示，不販售。', 0, N'34×68 cm', 0, N'2026-05-02'),
+    (N'demo_artist03', 1, 13, N'知足常樂 閒章', N'朱文閒章，邊款記刻製年月，適合用作引首章。', 4500, N'2.0×2.0×5.0 cm', 1, N'2026-03-18'),
+    (N'demo_artist03', 1, 13, N'平安 小印', N'白文小印，線條取漢印的平正。', 2800, N'1.2×1.2×4.0 cm', 1, N'2026-04-22'),
+    (N'demo_artist03', 1, 13, N'山高水長 閒章', N'朱文長方印，適合蓋在山水作品的角落。', 5200, N'1.5×3.5×5.0 cm', 2, N'2025-12-12')
+) AS d(ACCOUNT, CAT_ID, STYLE_ID, TITLE, DESCRIPTION, PRICE, DIMENSION, SALE, CREATED)
+JOIN artist a ON a.ART_ACCOUNT = d.ACCOUNT
+WHERE NOT EXISTS (SELECT 1 FROM artwork w WHERE w.ART_ID = a.ART_ID AND w.AW_TITLE = d.TITLE);
+-- 示範會員（密碼 demo1234）與對話
+INSERT INTO [member] (MEM_NAME, MEM_ACCOUNT, MEM_PASSWORD, MEM_GENDER, MEM_PHONE, MEM_EMAIL, MEM_STATUS, MEM_VERIFICATION_STATUS)
+SELECT d.NAME, d.ACCOUNT, 'demo1234', d.GENDER, '0900000000', d.ACCOUNT + '@example.com', 1, 1
+FROM (VALUES
+    (N'林小晴（示範）', 'demo01', 'f'),
+    (N'陳柏宇（示範）', 'demo02', 'm')
+) AS d(NAME, ACCOUNT, GENDER)
+WHERE NOT EXISTS (SELECT 1 FROM [member] m WHERE m.MEM_ACCOUNT = d.ACCOUNT);
+-- 第一位藝術家（網站管理者）會看到兩則還沒讀的訊息；demo01 登入後可以看到和示範藝術家的對話
+INSERT INTO chat_room (ROOM_STATUS, ROOM_UPDATE_STATUS, ROOM_LAST_UPDATE, ART_ID, MEM_ID)
+SELECT 1, 0, DATEADD(MINUTE, -d.MINUTES, SYSDATETIME()), a.ART_ID, m.MEM_ID
+FROM (VALUES
+    ('demo_artist01', 'demo01', 1420),
+    (NULL, 'demo02', 30)
+) AS d(ARTIST, MEMBER, MINUTES)
+JOIN artist a ON a.ART_ACCOUNT = d.ARTIST OR (d.ARTIST IS NULL AND a.ART_ID = 1)
+JOIN [member] m ON m.MEM_ACCOUNT = d.MEMBER
+WHERE NOT EXISTS (SELECT 1 FROM chat_room r WHERE r.ART_ID = a.ART_ID AND r.MEM_ID = m.MEM_ID);
+INSERT INTO [message] (ART_ID, MEM_ID, ROOM_ID, MSG_CONTENT, MSG_TIME, MSG_DIRECTION, AW_ID)
+SELECT r.ART_ID, r.MEM_ID, r.ROOM_ID, d.CONTENT, DATEADD(MINUTE, -d.MINUTES, SYSDATETIME()), d.DIRECTION, w.AW_ID
+FROM (VALUES
+    (N'demo01', N'您好，想請問這幅條幅有附裝裱嗎？', N'山居秋暝 條幅', 1450, 1),
+    (N'demo01', N'您好，作品是未裝裱的狀態，也可以協助代為裝裱，大約需要兩週。', NULL, 1435, 0),
+    (N'demo01', N'了解，那我量一下牆面的尺寸再跟您確認，謝謝。', NULL, 1420, 1),
+    (N'demo02', N'老師您好，我剛開始練行書，想請教該從哪一本字帖入門？', NULL, 35, 1),
+    (N'demo02', N'目前手邊有蘭亭集序，不知道適不適合初學？', NULL, 30, 1)
+) AS d(MEMBER, CONTENT, ARTWORK, MINUTES, DIRECTION)
+JOIN [member] m ON m.MEM_ACCOUNT = d.MEMBER
+JOIN chat_room r ON r.MEM_ID = m.MEM_ID
+LEFT JOIN artwork w ON w.ART_ID = r.ART_ID AND w.AW_TITLE = d.ARTWORK
+WHERE NOT EXISTS (SELECT 1 FROM [message] x WHERE x.ROOM_ID = r.ROOM_ID)
+ORDER BY d.MINUTES DESC;
+-- 示範對話的已讀位置：藝術家與會員都讀到最後一則
+UPDATE r SET ROOM_ART_READ = x.LAST_ID, ROOM_MEM_READ = x.LAST_ID
+FROM chat_room r
+JOIN artist a ON a.ART_ID = r.ART_ID AND a.ART_ACCOUNT = 'demo_artist01'
+JOIN [member] m ON m.MEM_ID = r.MEM_ID AND m.MEM_ACCOUNT = 'demo01'
+CROSS APPLY (SELECT MAX(MSG_ID) AS LAST_ID FROM [message] WHERE ROOM_ID = r.ROOM_ID) x
+WHERE r.ROOM_ART_READ = 0 AND r.ROOM_MEM_READ = 0;
+-- 示範回報
+INSERT INTO feedback (FB_TYPE, FB_CONTENT, FB_EMAIL, FB_SOURCE, FB_ACCOUNT, FB_STATUS, FB_NOTE, FB_CREATE_DATE, FB_UPDATE_BY, FB_UPDATE_DATE)
+SELECT d.TYPE, d.CONTENT, d.EMAIL, d.SOURCE, d.ACCOUNT, d.STATUS, d.NOTE, DATEADD(DAY, -d.DAYS, SYSDATETIME()),
+       CASE WHEN d.STATUS = 1 THEN N'傅勝宏' END, CASE WHEN d.STATUS = 1 THEN DATEADD(DAY, 1 - d.DAYS, SYSDATETIME()) END
+FROM (VALUES
+    (N'suggestion', N'（示範）希望字典可以加上筆順動畫，練字時比較好對照。', N'demo01@example.com', N'web', N'demo01', 0, NULL, 2),
+    (N'problem', N'（示範）手機橫放時，春聯頁的下聯有一部分被切掉。', NULL, N'android', NULL, 1, N'已調整橫放時的排版。', 9),
+    (N'other', N'（示範）請問詩詞的內容可以列印出來當作臨摹的底稿嗎？', N'demo02@example.com', N'ios', N'demo02', 0, NULL, 1),
+    (N'account', N'（示範）忘記密碼的驗證信跑到垃圾信件匣了，最後有找到。', NULL, N'web', NULL, 1, N'已在頁面加上提醒。', 16)
+) AS d(TYPE, CONTENT, EMAIL, SOURCE, ACCOUNT, STATUS, NOTE, DAYS)
+WHERE NOT EXISTS (SELECT 1 FROM feedback f WHERE f.FB_CONTENT = d.CONTENT);
