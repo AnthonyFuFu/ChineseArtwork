@@ -24,7 +24,12 @@ RUN dotnet publish ChineseArtwork/ChineseArtwork.csproj \
       /p:UseAppHost=false
 
 # ---- 執行 ----
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+# 使用 Ubuntu 24.04（noble）：系統套件的修正比預設的 Debian 12 快
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-noble AS runtime
+# 補上基底映像檔發布後才修正的系統套件
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \

@@ -5,6 +5,7 @@ using ChineseArtwork.Utils;
 using Microsoft.AspNetCore.Hosting;
 using Moq;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace ChineseArtwork.Tests.Services;
 
@@ -35,6 +36,39 @@ public sealed class ImageServiceTests : IDisposable
         Assert.Contains("只接受", await _images.FindProblemAsync(TestData.File(TestData.Png(), "page.html")));
         Assert.Contains("不是圖片", await _images.FindProblemAsync(TestData.File("<script>"u8.ToArray())));
         Assert.Contains("尺寸太大", await _images.FindProblemAsync(TestData.File(TestData.Png(5001, 5000))));
+    }
+
+    [Theory(DisplayName = "JPG、PNG、GIF 與 WebP 都可以上傳")]
+    [InlineData("photo.jpg")]
+    [InlineData("photo.png")]
+    [InlineData("photo.gif")]
+    [InlineData("photo.webp")]
+    public async Task AllowedFormats_CanBeStored(string name)
+    {
+        var file = TestData.File(Encode(name), name);
+
+        Assert.Null(await _images.FindProblemAsync(file));
+        Assert.True(File.Exists(PathOf(await _images.StorePhotoAsync(file, "artwork"))));
+    }
+
+    [Theory(DisplayName = "其他格式改了副檔名也不會被解讀")]
+    [InlineData("photo.tiff")]
+    [InlineData("photo.bmp")]
+    [InlineData("photo.tga")]
+    public async Task OtherFormats_RenamedToJpg_AreRejected(string actual)
+    {
+        var content = Encode(actual);
+
+        Assert.Contains("不是圖片", await _images.FindProblemAsync(TestData.File(content, "photo.jpg")));
+        await Assert.ThrowsAsync<UnknownImageFormatException>(() => _images.StorePhotoAsync(TestData.File(content, "photo.jpg"), "artwork"));
+    }
+
+    private static byte[] Encode(string name)
+    {
+        using var image = new Image<Rgba32>(20, 10);
+        using var stream = new MemoryStream();
+        image.Save(stream, Configuration.Default.ImageFormatsManager.FindEncoder(Configuration.Default.ImageFormatsManager.FindFormatByFileExtension(Path.GetExtension(name))));
+        return stream.ToArray();
     }
 
     [Fact(DisplayName = "依指定的名稱存檔，不覆蓋已有的檔案")]

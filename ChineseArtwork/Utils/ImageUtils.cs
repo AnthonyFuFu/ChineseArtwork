@@ -1,12 +1,25 @@
 ﻿using System.IO;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 
 namespace ChineseArtwork.Utils
 {
     public static class ImageUtils
     {
+        /// <summary>
+        /// 只會解讀 JPG、PNG、GIF 與 WebP。套件預設依檔案內容判斷格式，
+        /// 改了副檔名的 TIFF、BMP 也會被解讀，特製的檔案可能讓伺服器卡住
+        /// </summary>
+        public static readonly Configuration UploadFormats = new(
+            new JpegConfigurationModule(),
+            new PngConfigurationModule(),
+            new GifConfigurationModule(),
+            new WebpConfigurationModule());
+
         /// <summary>
         /// 壓縮圖片並儲存
         /// </summary>
@@ -21,7 +34,7 @@ namespace ChineseArtwork.Utils
             if (quality is < 1 or > 100) throw new ArgumentException("品質需在 1 到 100 範圍內", nameof(quality));
 
             // 加載原始圖片
-            using (var image = SixLabors.ImageSharp.Image.Load(sourcePath))
+            using (var image = SixLabors.ImageSharp.Image.Load(UploadFormats, sourcePath))
             {
                 // 調整大小與壓縮圖片
                 image.Mutate(x => x.Resize(new ResizeOptions

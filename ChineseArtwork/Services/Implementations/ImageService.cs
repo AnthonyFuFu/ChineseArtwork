@@ -38,7 +38,7 @@ namespace ChineseArtwork.Services.Implementations
             try
             {
                 await using var stream = file.OpenReadStream();
-                var info = await Image.IdentifyAsync(stream);
+                var info = await Image.IdentifyAsync(ImageUtils.UploadFormats, stream);
                 if (info == null) return "檔案內容不是圖片";
                 return (long)info.Width * info.Height > MaxPixels ? "圖片的尺寸太大，請先縮小" : null;
             }
@@ -67,7 +67,7 @@ namespace ChineseArtwork.Services.Implementations
         private async Task<string> StoreCleanAsync(IFormFile file, string folder, int side, IImageEncoder encoder, string extension)
         {
             await using var stream = file.OpenReadStream();
-            using var image = await Image.LoadAsync(stream);
+            using var image = await Image.LoadAsync(ImageUtils.UploadFormats, stream);
             image.Mutate(context => context.AutoOrient());
             if (Math.Max(image.Width, image.Height) > side)
                 image.Mutate(context => context.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(side) }));
