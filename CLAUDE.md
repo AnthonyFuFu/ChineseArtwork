@@ -4,6 +4,26 @@
 
 三個前端共用這裡的 API：`chinese-artwork`（Angular 網站）、`chinese_artwork`（iOS，底線）、`ChineseArtworkApp`（Android）。
 
+## 開發憲法
+
+- 這裡同時服務網站、iOS 與 Android：API 是三方的約定，穩定比漂亮重要。
+- Controller 處理 HTTP 與簡單查詢；有規則、跨資料表或兩處以上使用的邏輯放 `Services/`。
+- 後台是 Razor 伺服器渲染，只用少量 JavaScript 加強，不引入前端框架。
+- 每個會讀取資料的畫面都要處理四種狀態：載入中、沒有資料、失敗、成功。四種都要實際看過。
+- 規範互相衝突時的順序：安全與資料正確、使用者能不能用（含無障礙）、效能、寫法一致。
+- 先用最簡單的做法。同樣的東西出現第二次才抽共用，真的有多種做法才用設計模式。
+- 新寫的程式必須符合規範。各份規範最後的「尚未達到」是舊程式的落差：改到那裡時提出來，由使用者決定要不要一起改；補好後刪掉那一行。
+
+各主題的規範，改到相關檔案時會自動載入；設計新功能前，先讀相關的幾份：
+
+- `.claude/rules/architecture.md`：系統設計：分層與責任
+- `.claude/rules/api-design.md`：API 設計
+- `.claude/rules/data-access.md`：資料存取與資料庫
+- `.claude/rules/error-handling.md`：錯誤處理與紀錄
+- `.claude/rules/security.md`：安全設計
+- `.claude/rules/admin-ui.md`：後台：版型、響應式與無障礙
+- `.claude/rules/testing.md`：測試
+
 ## 指令
 
 - 啟動：在 `ChineseArtwork/` 執行 `dotnet run`，後台在 `/Admin`，需要本機 SQL Server
@@ -17,29 +37,6 @@
 - **拉下來就要能跑**：這是面試展示專案，不要移除 `appsettings.json` 的本機連線字串、示範資料或範例程式；要動先問。
 - 後台刻意保留 MVC 與 Razor Pages 兩種寫法對照（`Areas/Admin/Pages/Category`），不要統一成一種。
 - 正式環境的密碼與金鑰不能寫進 Git，也不要顯示在輸出裡。
-
-## 資料庫
-
-- 建表與示範資料只寫在 `ChineseArtwork/ChineseArtworkSQL.sql`，資料表改了就更新這份檔案，不另開檔案。
-- **這份檔案是給空的資料庫用的，不能對既有資料庫整份重跑**。正式站另外執行這次變更的語句（先備份），並把結果同步回檔案。
-- 不使用 EF Migration。`Models/` 的實體由 `Scaffold-DbContext -Force` 產生，會被覆蓋；自訂內容寫在 partial class，例如 `ChineseArtworkContext.Defaults.cs`。
-- 資料庫預設值不是 0 的狀態欄位，EF 會把 0 存成預設值；`Defaults.cs` 已處理名稱以 `Status` 結尾的欄位，其他名稱要自己加。
-- 測試跑在 SQLite，SQL Server 專用的語法測不出來，要另外確認。
-
-## 程式慣例
-
-- 前台與 App 的登入（`SiteTokens.Scheme`，Bearer）和後台的登入（Cookie）是兩套，前台的 Token 不能進後台。會員與藝術家都能登入前台，只有藝術家能登入後台。
-- API 的錯誤回傳 `{ message }`，內容是可以直接給使用者看的中文。
-- 不用登入就能寫入的 API，要用 `AttemptLimiter` 限制次數。
-- 後台 Controller 繼承 `AdminController`，表單用 `BindAsync` 列出允許的欄位，不要直接繫結整個實體。
-- 新增後台頁面時，`Permissions.Menu` 與 SQL 的 `function` 第 2 層要一起改，Controller 加上 `[Authorize(Roles = Permissions.X)]`。
-- 圖片存在 `wwwroot/upload`，不進 Git；資料庫只存 `/upload/...` 路徑。
-
-## 畫面與測試
-
-- 後台不使用前端框架，樣式在 `wwwroot/css/admin/admin.css`；改完在 1440、768、375 寬度各看一次。介面不使用 emoji。
-- `Controllers`、`Services`、`Utils` 的行覆蓋率要在 70% 以上，CI 會檢查，本機的 `dotnet test` 不會。
-- 測試用 `ApiFactory` 啟動網站，不會真的寄信或連到 Google。
 
 ## 發布
 
