@@ -10,7 +10,7 @@ public class PublicControllersTests : ApiTest
 {
     private Task<JsonElement> GetAsync(string path) => GetJsonAsync(CreateClient(), "/api/" + path);
 
-    private static string?[] Values(JsonElement list, string name) => [.. list.EnumerateArray().Select(item => item.GetProperty(name).GetString())];
+    private static string[] Values(JsonElement list, string name) => [.. list.EnumerateArray().Select(item => item.GetProperty(name).GetString()!)];
 
     // ---- 字典 ----
 

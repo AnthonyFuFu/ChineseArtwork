@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# ChineseArtwork 正式環境 Image（ASP.NET Core 8）
+# ChineseArtwork 正式環境 Image（ASP.NET Core 10）
 #
 #   docker build -t chinese-artwork-backend .
 #   docker run -p 8080:8080 \
@@ -9,7 +9,7 @@
 # 連線字串等機密資料只在執行時以環境變數提供。
 
 # ---- 建置 ----
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # 先只複製專案檔還原套件，程式碼變動時可重用這一層快取
@@ -24,8 +24,8 @@ RUN dotnet publish ChineseArtwork/ChineseArtwork.csproj \
       /p:UseAppHost=false
 
 # ---- 執行 ----
-# 使用 Ubuntu 24.04（noble）：系統套件的修正比預設的 Debian 12 快
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-noble AS runtime
+# 使用 Ubuntu 24.04（noble）
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS runtime
 # 補上基底映像檔發布後才修正的系統套件
 RUN apt-get update \
  && apt-get upgrade -y \
@@ -42,7 +42,7 @@ COPY --from=build --chown=app:app /app/publish ./
 RUN mkdir -p /app/wwwroot/upload /home/app/.aspnet/DataProtection-Keys \
  && chown -R app:app /app/wwwroot/upload /home/app/.aspnet
 
-# .NET 8 官方 Image 內建的非 root 使用者 app（UID 1654）
+# .NET 10 官方 Image 內建的非 root 使用者 app（UID 1654）
 USER 1654
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "ChineseArtwork.dll"]

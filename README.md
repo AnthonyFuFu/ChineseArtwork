@@ -98,7 +98,7 @@
 
 | 分類 | 技術 |
 |------|------|
-| 框架 | ASP.NET Core 8（MVC + Razor Pages + Areas） |
+| 框架 | ASP.NET Core 10（MVC + Razor Pages + Areas） |
 | 資料存取 | Entity Framework Core 8（**DB First**，`Scaffold-DbContext` 產生模型） |
 | 資料庫 | SQL Server |
 | 驗證 | Cookie Authentication、Claims、`KeyDerivation.Pbkdf2` |
@@ -161,9 +161,9 @@ ChineseArtwork/
 
 ### 環境需求
 
-- .NET 8 SDK
+- .NET 10 SDK
 - SQL Server（LocalDB / Express 皆可）
-- Visual Studio 2022 或 VS Code + C# Dev Kit
+- Visual Studio 2026（2022 不支援 .NET 10） 或 VS Code + C# Dev Kit
 
 ### 1. 建立資料庫
 

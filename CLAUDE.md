@@ -1,6 +1,6 @@
 # 墨山河 ChineseArtwork（後端 API 與管理後台）
 
-書畫網站的 Web API 與後台。.NET 8、ASP.NET Core MVC、EF Core（DB First）、SQL Server。功能與 API 一覽見 `README.md`。
+書畫網站的 Web API 與後台。.NET 10、ASP.NET Core MVC、EF Core（DB First）、SQL Server。功能與 API 一覽見 `README.md`。
 
 三個前端共用這裡的 API：`chinese-artwork`（Angular 網站）、`chinese_artwork`（iOS，底線）、`ChineseArtworkApp`（Android）。
 

@@ -26,7 +26,7 @@ public class FeedbackControllerTests : ApiTest
         await ReadAsync(await SendAsync(CreateClient(Add(TestData.Member())), Form()));
         await ReadAsync(await SendAsync(CreateClient(Add(TestData.Artist())), Form()));
 
-        Assert.Equal(["amy_01（會員）", "artist_01（藝術家）"], Query(db => db.Feedbacks.OrderBy(f => f.FbId).Select(f => f.FbAccount).ToArray()));
+        Assert.Equal(["amy_01（會員）", "artist_01（藝術家）"], Query(db => db.Feedbacks.OrderBy(f => f.FbId).Select(f => f.FbAccount!).ToArray()));
     }
 
     [Fact(DisplayName = "內容空白、信箱或類型不正確時拒絕")]
