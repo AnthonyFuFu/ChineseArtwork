@@ -96,6 +96,10 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+
+    // API 出現未預期的錯誤時回傳 { message }，不回傳錯誤頁的 HTML；詳細原因由 ExceptionHandler 寫進紀錄
+    app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api => api.UseExceptionHandler(error =>
+        error.Run(context => context.Response.WriteAsJsonAsync(new { message = "系統忙碌中，請稍後再試" }))));
 }
 app.UseHttpsRedirection();
 app.UseStaticFiles(new StaticFileOptions
